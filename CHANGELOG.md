@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/aaron1999x/brew-v2/compare/v0.7.0...v0.7.1) (2026-11-29)
+
+
+### Fixes
+
+* recipe form polish and free-text altitude ([#24](https://github.com/aaron1999x/brew-v2/issues/24)) ([c1cf2f5](https://github.com/aaron1999x/brew-v2/commit/c1cf2f52b23e32b37e297afbeb743f521ec4c63f))
+
 ## [0.7.0](https://github.com/aaron1999x/brew-v2/compare/v0.6.1...v0.7.0) (2026-11-22)
 
 
