@@ -7,8 +7,6 @@ import { ButtonLink } from '@/components/ui/ButtonLink/ButtonLink';
 import { Button } from '@/components/ui/Button/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState/EmptyState';
-import { Notice } from '@/components/ui/Notice/Notice';
-import { useOnlineStatus } from '@/components/ui/OfflineBanner/OfflineBanner';
 import { LoadingRegion, SkeletonCard } from '@/components/ui/Skeleton/Skeleton';
 import { Sheet, SheetActions } from '@/components/ui/Sheet/Sheet';
 import { toast } from '@/components/ui/Toast/toast';
@@ -25,8 +23,8 @@ import { BrewLogFormView } from './BrewLogForm';
 import formStyles from './BrewLogForm.module.css';
 import styles from './BrewScreens.module.css';
 
-export const OFFLINE_SAVE_MESSAGE =
-  'Saving brews needs a connection for now. Your log is kept on this phone.';
+/** The save didn't reach the server within about 1.5 s (offline, or a slow connection). */
+export const SAVED_ON_PHONE_MESSAGE = "Saved on this phone. It will sync when you're back online.";
 
 /** How long to wait after the last change before keeping the draft on the device. */
 const DRAFT_DELAY_MS = 400;
@@ -40,7 +38,6 @@ export function NewBrewScreen({ sessionId }: Readonly<{ sessionId: string | null
   const router = useRouter();
   const { session, ready, update, remove } = useBrewSession(sessionId);
   const { units } = useUnits();
-  const online = useOnlineStatus();
   const logBrew = useLogBrew();
   const leaving = useRef(false);
   const [askKeep, setAskKeep] = useState(false);
@@ -123,10 +120,6 @@ export function NewBrewScreen({ sessionId }: Readonly<{ sessionId: string | null
 
   function save(form: BrewLogForm) {
     if (!session) return;
-    if (!online) {
-      toast.error(OFFLINE_SAVE_MESSAGE);
-      return;
-    }
     const payload = toLogBrewPayload({
       sessionId: session.id,
       versionId: session.versionId,
@@ -136,23 +129,24 @@ export function NewBrewScreen({ sessionId }: Readonly<{ sessionId: string | null
       timerUsed: session.timer?.startedAt != null,
       units,
     });
-    logBrew.mutate(payload, {
-      onSuccess: (brew) => {
-        leaving.current = true;
-        window.clearTimeout(draftTimer.current);
-        toast.success(
-          payload.newVersion ? `Brew saved as v${brew.version_no_snapshot}` : 'Brew saved',
-        );
-        router.replace(`/brews/${brew.id}`);
-        remove();
+    // Saving needs no connection: the brew goes into the phone's outbox. If that fails, the session
+    // and the form stay as they are.
+    leaving.current = true;
+    window.clearTimeout(draftTimer.current);
+    logBrew.mutate(
+      { session, payload },
+      {
+        onSuccess: ({ brew, synced }) => {
+          if (!synced) toast.success(SAVED_ON_PHONE_MESSAGE);
+          else toast.success(payload.newVersion ? `Brew saved as v${brew.version_no_snapshot}` : 'Brew saved');
+          router.replace(`/brews/${brew.id}`);
+        },
+        onError: (error) => {
+          leaving.current = false;
+          toast.error(toUserMessage(error), { onRetry: () => save(form) });
+        },
       },
-      onError: (error) => {
-        toast.error(
-          !navigator.onLine ? OFFLINE_SAVE_MESSAGE : toUserMessage(error),
-          { onRetry: () => save(form) },
-        );
-      },
-    });
+    );
   }
 
   function leave(path: string, discard: boolean) {
@@ -192,7 +186,6 @@ export function NewBrewScreen({ sessionId }: Readonly<{ sessionId: string | null
         }}
         isSaving={logBrew.isPending}
         saveLabel="Save"
-        notices={!online ? <Notice>{OFFLINE_SAVE_MESSAGE}</Notice> : null}
         setupExtra={
           session.entry !== 'log' ? null : showChange || changed ? (
             <QuickChangePanel

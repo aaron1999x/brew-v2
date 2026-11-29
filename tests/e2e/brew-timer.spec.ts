@@ -7,6 +7,7 @@ import {
   stubDevice,
   VARIED,
 } from './helpers/brew-device';
+import { localSessions } from './helpers/local-db';
 import { createRecipe } from './helpers/recipes';
 import { expect, signIn, test, waitForApp } from './helpers/test-users';
 
@@ -390,10 +391,8 @@ test.describe('the guided timer', () => {
     await page.getByRole('button', { name: 'Drawdown done' }).click();
     await page.waitForURL('**/brews/new?session=*');
 
-    const timer = await page.evaluate((id) => {
-      const raw = localStorage.getItem(`brew-sessions:v1:${id}`);
-      return raw ? (JSON.parse(raw)[0].timer as { phase: string; drawdownS: number }) : null;
-    }, user.id);
+    const [stored] = await localSessions<{ timer: { phase: string; drawdownS: number } }>(page, user.id);
+    const timer = stored?.timer ?? null;
     expect(timer?.phase).toBe('done');
     expect(timer?.drawdownS).toBeGreaterThanOrEqual(159);
     expect(timer?.drawdownS).toBeLessThanOrEqual(162);
@@ -433,10 +432,8 @@ test.describe('the guided timer', () => {
     await expect(page.getByRole('button', { name: 'Drawdown done' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Done', exact: true }).click();
     await page.waitForURL('**/brews/new?session=*');
-    const drawdown = await page.evaluate((id) => {
-      const raw = localStorage.getItem(`brew-sessions:v1:${id}`);
-      return raw ? JSON.parse(raw)[0].timer.drawdownS : undefined;
-    }, user.id);
+    const [stored] = await localSessions<{ timer: { drawdownS: number | null } }>(page, user.id);
+    const drawdown = stored?.timer.drawdownS;
     expect(drawdown).toBeNull();
     await expect(page.getByRole('heading', { level: 1, name: 'Log brew' })).toBeVisible();
     await expect(page.getByLabel('Drawdown')).toHaveCount(0);
@@ -462,11 +459,7 @@ test.describe('the guided timer', () => {
     await page.getByRole('button', { name: 'End brew' }).click();
     await dialog.getByRole('button', { name: 'Discard' }).click();
     await page.waitForURL('**/home');
-    const left = await page.evaluate(
-      (id) => localStorage.getItem(`brew-sessions:v1:${id}`),
-      user.id,
-    );
-    expect(JSON.parse(left ?? '[]')).toEqual([]);
+    await expect.poll(() => localSessions(page, user.id)).toEqual([]);
     // Nothing was written to the database, so nothing locked the version.
     const { data } = await users.admin
       .from('recipe_versions')

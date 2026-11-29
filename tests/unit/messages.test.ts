@@ -107,7 +107,11 @@ describe('toUserMessage', () => {
     expect(named('quick_change_invalid')).toBe(
       "This change can't be saved. Check grind, temperature, dose and water.",
     );
-    expect(named('brew_conflict')).toBe("This brew couldn't be saved. Try again.");
+    expect(named('brew_conflict')).toBe('This brew was changed on another device.');
+    expect(named('brew_deleted_elsewhere')).toBe('This brew was deleted on another device.');
+    expect(named('sync_auth')).toBe('Sign in to sync your brews.');
+    expect(named('needs_connection')).toBe('This needs a connection.');
+    expect(named('brew_patch_invalid')).toBe("This change couldn't be saved. Check the values and try again.");
     expect(named('overall_required')).toBe('Score the cup overall before saving');
     for (const code of ['brew_not_found', 'quick_change_invalid', 'brew_conflict', 'overall_required']) {
       expect(isUnexpectedError({ code: 'P0001', message: code }), code).toBe(false);

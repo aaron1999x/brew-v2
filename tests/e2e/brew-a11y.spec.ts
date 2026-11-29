@@ -93,11 +93,8 @@ for (const scheme of ['light', 'dark'] as const) {
       ).toBeVisible();
       await axe(page, 'log, errors');
 
-      // Offline: the notice at the top.
+      // Offline: the form is the same (saving works offline since M5).
       await context.setOffline(true);
-      await expect(
-        page.getByText('Saving brews needs a connection for now.').first(),
-      ).toBeVisible();
       await axe(page, 'log, offline');
       await context.setOffline(false);
     });

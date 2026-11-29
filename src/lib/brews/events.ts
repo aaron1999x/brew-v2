@@ -54,3 +54,23 @@ export function logTimerEvent(
     /* events are best effort */
   }
 }
+
+/**
+ * `sync_failed` (an op moved to Needs attention or a conflict: the error code and op kind only)
+ * and `pwa_installed` (the platform only). No content. Best effort, like the timer events.
+ */
+export function logAppEvent(
+  name: 'sync_failed' | 'pwa_installed',
+  props: { code: string; kind: string } | { platform: string },
+): void {
+  try {
+    void createClient()
+      .rpc('log_event', { p_name: name, p_props: props })
+      .then(
+        () => undefined,
+        () => undefined,
+      );
+  } catch {
+    /* events are best effort */
+  }
+}
