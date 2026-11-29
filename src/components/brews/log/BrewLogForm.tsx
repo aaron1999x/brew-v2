@@ -307,7 +307,6 @@ export function BrewLogFormView({
                 <Textarea
                   id={brewFieldId('notes')}
                   label="Notes"
-                  rows={3}
                   maxLength={BREW_LIMITS.notesMax}
                   value={form.notes}
                   onChange={(v) => set('notes', v)}
@@ -320,7 +319,6 @@ export function BrewLogFormView({
                 <Textarea
                   id={brewFieldId('nextChange')}
                   label="Next time I’ll change…"
-                  rows={3}
                   maxLength={BREW_LIMITS.nextChangeMax}
                   value={form.nextChange}
                   onChange={(v) => set('nextChange', v)}

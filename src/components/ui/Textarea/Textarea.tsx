@@ -13,13 +13,13 @@ import styles from './Textarea.module.css';
 export type TextareaProps = Omit<AriaTextFieldProps, 'className' | 'style' | 'children'> &
   FieldChrome & { placeholder?: string; rows?: number };
 
-/** Grows with its content. Uses CSS `field-sizing` where supported and a height fallback otherwise. */
+/** At least 4 lines tall, then grows with its content. Uses CSS `field-sizing` where supported and a height fallback otherwise. */
 export function Textarea({
   label,
   description,
   errorMessage,
   placeholder,
-  rows = 3,
+  rows = 4,
   ...rest
 }: TextareaProps) {
   const ref = useRef<HTMLTextAreaElement>(null);

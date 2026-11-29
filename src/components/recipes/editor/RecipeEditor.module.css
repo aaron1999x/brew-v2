@@ -56,6 +56,65 @@
   min-width: 0;
 }
 
+/*
+ * Targets: three groups (drawdown, TDS, extraction), each one short label and a from–to pair on
+ * one line. They sit three across when the form column has room (a container query, so the side
+ * panel doesn't matter), and stack on phones.
+ */
+.targetsBox {
+  container-type: inline-size;
+}
+
+.targets {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@container (min-width: 40rem) {
+  .targets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.target {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.targetLabel {
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line-height);
+  white-space: nowrap;
+}
+
+.targetPair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: start;
+}
+
+.targetDash {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-target-min);
+  color: var(--color-text-secondary);
+}
+
+/* The inputs' own labels are for screen readers; the group's label is the one drawn. */
+.targetPair label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Two short fields side by side (dose and water, a range's two ends). */
 .pair {
   display: grid;
@@ -226,17 +285,6 @@
   }
 }
 
-/* Three pairs of targets in a row when the form column is wide enough. */
-@media (min-width: 1280px) {
-  .fieldsTargets {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  .fieldsTargets > .note {
-    grid-column: 1 / -1;
-  }
-}
 
 /* "More options": rarely used fields behind a button (particle size, retention). */
 .more {

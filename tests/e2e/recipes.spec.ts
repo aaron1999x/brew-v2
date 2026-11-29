@@ -319,7 +319,7 @@ test.describe('new recipe', () => {
     await page.goto('/recipes/new');
     await waitForApp(page);
     const grinder = page.getByRole('combobox', { name: 'Grinder' });
-    await expect(grinder).toHaveAttribute('placeholder', 'Search by brand or model, or type your own.');
+    await expect(grinder).toHaveAttribute('placeholder', 'Search or type your own');
     const hint = page.getByText('Not listed? Type its name to add it as your own.');
     await expect(hint.first()).toBeVisible();
     await grinder.fill('Hand grinder');
@@ -445,9 +445,9 @@ test.describe('two-column field rows fit the screen', () => {
       await expect(page.getByRole('heading', { name: /^Fix \d+ things? to continue$/ })).toBeVisible();
       await expectColumnsFit(page);
 
-      // Drawdown, shortest and longest, are the two fields that overflowed on an iPhone.
-      const shortest = page.getByLabel('Drawdown, shortest');
-      const longest = page.getByLabel('Drawdown, longest');
+      // Drawdown shortest and longest, are the two fields that overflowed on an iPhone.
+      const shortest = page.getByLabel('Drawdown shortest');
+      const longest = page.getByLabel('Drawdown longest');
       await shortest.scrollIntoViewIfNeeded();
       const a = (await shortest.boundingBox())!;
       const b = (await longest.boundingBox())!;

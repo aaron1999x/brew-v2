@@ -113,7 +113,7 @@ describe('RecipeGearPicker', () => {
     setup();
     expect(screen.getByRole('combobox', { name: 'Brewer' })).toHaveAttribute(
       'placeholder',
-      'Search by brand or model, or type your own.',
+      'Search or type your own',
     );
     expect(screen.getByText('Not listed? Type its name to add it as your own.')).toBeInTheDocument();
   });

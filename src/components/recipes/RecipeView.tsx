@@ -251,7 +251,7 @@ function CoffeeSection({ version }: { version: VersionRow }) {
     version.origin ||
     version.process ||
     version.varietal ||
-    version.altitude_m != null ||
+    version.altitude ||
     version.roast_level ||
     version.roast_date ||
     version.colour_reading != null;
@@ -264,7 +264,7 @@ function CoffeeSection({ version }: { version: VersionRow }) {
         <Row label="Origin">{version.origin}</Row>
         <Row label="Process">{version.process}</Row>
         <Row label="Varietal">{version.varietal}</Row>
-        <Row label="Altitude">{version.altitude_m != null ? `${version.altitude_m} m` : null}</Row>
+        <Row label="Altitude">{version.altitude}</Row>
         <Row label="Roast">
           {version.roast_level ? ROAST_LEVEL_LABELS[version.roast_level] : null}
         </Row>

@@ -147,9 +147,10 @@ test.describe('recipe page', () => {
       expect(g.x).toBeGreaterThanOrEqual(s.x + s.width); // the side column is to the right
       expect(g.y).toBeLessThan(s.y + s.height); // and starts beside the steps, not below them
       const dose = key(/^Dose$/);
-      for (const label of [/^Brew water$/, /^Ratio$/, /^Temperature$/]) {
-        expect(await sameRow(dose, key(label))).toBe(true);
-      }
+      // Four across when the card has room (1280 and up); at 1024 the main column is narrow, so two.
+      const across = width >= 1280 ? [/^Brew water$/, /^Ratio$/, /^Temperature$/] : [/^Brew water$/];
+      for (const label of across) expect(await sameRow(dose, key(label))).toBe(true);
+      if (width < 1280) expect(await sameRow(dose, key(/^Ratio$/))).toBe(false);
       expect(await sameRow(dose, key(/^Grind$/))).toBe(false); // the second tier
       await expectColumnsFit(page);
     }
@@ -204,12 +205,25 @@ test.describe('recipe editor', () => {
       await expectColumnsFit(page);
     }
 
-    // Targets: three pairs in a row once there is room (1280 px and up), stacked pairs before.
-    const drawdown = page.getByText('Drawdown, shortest', { exact: true });
-    const tds = page.getByText('TDS % lowest', { exact: true });
+    // Targets: three groups across once the form column has room, one short label each, a
+    // from–to pair on one line, stacked below that. Labels never wrap.
+    const drawdown = page.getByText('Drawdown', { exact: true });
+    const tds = page.getByText('TDS %', { exact: true });
+    const extraction = page.getByText('Extraction %', { exact: true });
     expect(await sameRow(drawdown, tds)).toBe(true); // 1440 px
-    await page.setViewportSize({ width: 1100, height: 900 });
+    expect(await sameRow(tds, extraction)).toBe(true);
+    const from = page.getByLabel('Drawdown shortest');
+    const to = page.getByLabel('Drawdown longest');
+    expect(await sameRow(from, to)).toBe(true);
+    for (const label of [drawdown, tds, extraction]) {
+      expect((await box(label)).height).toBeLessThan(30);
+    }
+    await page.setViewportSize({ width: 600, height: 900 }); // a narrow form column: stacked groups
     expect(await sameRow(drawdown, tds)).toBe(false);
+    expect(await sameRow(from, to)).toBe(true);
+    for (const label of [drawdown, tds, extraction]) {
+      expect((await box(label)).height).toBeLessThan(30);
+    }
 
     // The panel stays in view while the form scrolls.
     await page.setViewportSize({ width: 1280, height: 720 });

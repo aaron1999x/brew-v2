@@ -1,0 +1,56 @@
+/* A stat tile: label, value, optional muted line. Shared by the brew log and the recipe's key numbers. */
+.tile {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-inset);
+  /* The large value sizes itself to the tile, so a long one ("65 → 92 °C") never wraps. */
+  container-type: inline-size;
+}
+
+.label {
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line-height);
+}
+
+.value {
+  margin: 0;
+  font-size: var(--type-body-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-body-line-height);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lg .value {
+  /* About 0.6 em per character: the value fills the tile at most, so it never wraps or clips. */
+  font-size: min(var(--type-numeric-large-size), calc(100cqi / (var(--chars, 6) * 0.6)));
+  line-height: var(--type-h2-line-height);
+}
+
+.sub {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line-height);
+}
+
+.value,
+.label,
+.sub {
+  overflow-wrap: normal;
+  min-width: 0;
+}
+
+/* The narrowest phones: less padding so a label like "Expected volume" fits its tile. */
+@media (max-width: 359px) {
+  .tile {
+    padding-inline: var(--space-1);
+  }
+}

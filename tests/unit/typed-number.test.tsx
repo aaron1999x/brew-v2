@@ -65,10 +65,9 @@ describe('saving reports text in a number field', () => {
   });
 
   it('every whole-number field has its own wording', () => {
-    expect(NUMBER_HELP.altitude_m).toBe('Use whole metres, e.g. 1800');
     expect(NUMBER_HELP.grind_microns).toBe('Use whole microns, e.g. 750');
     expect(NUMBER_HELP.water_ppm).toBe('Use whole ppm, e.g. 75');
-    expect(errorsOf(filled({ altitude_m: 1800.5 }))[0]?.message).toBe(NUMBER_HELP.altitude_m);
+    expect(errorsOf(filled({ grind_microns: 750.5 }))[0]?.message).toBe(NUMBER_HELP.grind_microns);
     expect(errorsOf(filled({ water_ppm: 7.5 }))[0]?.message).toBe(NUMBER_HELP.water_ppm);
   });
 
@@ -143,22 +142,22 @@ describe('TypedNumberField', () => {
 
   it('shows the text it was given when the draft already holds unreadable text', () => {
     render(
-      <TypedNumberField label="Altitude (metres)" value={null} typed="about 1800" onChange={vi.fn()} />,
+      <TypedNumberField label="Water hardness (ppm)" value={null} typed="about 75" onChange={vi.fn()} />,
     );
-    expect(screen.getByLabelText('Altitude (metres)')).toHaveValue('about 1800');
+    expect(screen.getByLabelText('Water hardness (ppm)')).toHaveValue('about 75');
   });
 
   it('shows the form’s message when there is one', () => {
     render(
       <TypedNumberField
-        label="Altitude (metres)"
-        value={1800.5}
-        error="Use whole metres, e.g. 1800"
+        label="Water hardness (ppm)"
+        value={7.5}
+        error="Use whole ppm, e.g. 75"
         onChange={vi.fn()}
       />,
     );
-    expect(screen.getByLabelText('Altitude (metres)')).toBeInvalid();
-    expect(screen.getByText('Use whole metres, e.g. 1800')).toBeInTheDocument();
+    expect(screen.getByLabelText('Water hardness (ppm)')).toBeInvalid();
+    expect(screen.getByText('Use whole ppm, e.g. 75')).toBeInTheDocument();
   });
 
   it('follows a change from outside, but not while the text already means the same', async () => {

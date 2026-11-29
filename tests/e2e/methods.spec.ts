@@ -135,8 +135,8 @@ for (const fixture of fixtures) {
     }
 
     if (v.drawdown_min_s != null) {
-      await page.getByLabel('Drawdown, shortest').fill(clock(v.drawdown_min_s));
-      await page.getByLabel('Drawdown, longest').fill(clock(v.drawdown_max_s!));
+      await page.getByLabel('Drawdown shortest').fill(clock(v.drawdown_min_s));
+      await page.getByLabel('Drawdown longest').fill(clock(v.drawdown_max_s!));
     }
 
     await page.getByRole('button', { name: 'Save recipe' }).click();

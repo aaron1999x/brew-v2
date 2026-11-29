@@ -88,10 +88,13 @@ test('Particle size is under More options with Retention, and never refuses a ke
     await size.pressSequentially(text);
     await expect(size).toHaveValue(text);
   }
-  const altitude = page.getByLabel('Altitude (metres)');
+  // Altitude is plain text (roasters give ranges), with no numeric keypad.
+  const altitude = page.getByLabel('Altitude', { exact: true });
+  await expect(altitude).toHaveAttribute('placeholder', 'e.g. 1700–2000 masl');
+  await expect(altitude).not.toHaveAttribute('inputmode', /.+/);
   await altitude.fill('');
-  await altitude.pressSequentially('18.5m');
-  await expect(altitude).toHaveValue('18.5m');
+  await altitude.pressSequentially('1700-2000masl');
+  await expect(altitude).toHaveValue('1700-2000masl');
   await expectNoAxeViolations(page);
 });
 

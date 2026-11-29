@@ -110,3 +110,17 @@
     align-items: start;
   }
 }
+
+/* A version's key numbers in the compare: a small title, then the shared tiles. */
+.keyBlock {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.keyTitle {
+  margin: 0;
+  font-size: var(--type-h3-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-h3-line-height);
+}
