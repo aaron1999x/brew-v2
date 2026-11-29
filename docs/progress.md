@@ -462,6 +462,11 @@ Reference: prototype `Compare.tsx` (the picker, the radar overlay, the grouped s
 Offline and PWA (`docs/phase-5-roadmap.md` M5): queue `log_brew` payloads and the other writes in an outbox, sync status, install guidance; see "What M5 must use" above.
 
 ## M5 Offline and PWA
+### M5 in progress
+Branch `feat/m5-offline`; draft PR holds the full milestone prompt in its description (read it first in a new session). Approved plan: Serwist stays on `@serwist/turbopack` (M0 wiring works; no webpack); deps Dexie 4, `@tanstack/react-query-persist-client`, `idb-keyval`, `fake-indexeddb` (dev).
+- **Stage 0 done** (`fix(recipes): recipe page polish`, plus `docs: update decision log`): action bar (full-width Brew, Edit + ⋯ menu with New version, Versions, Compare, Duplicate, Archive, Delete; the standalone Restore button is gone, Restore is in the menu), Water merged into one Gear row (ppm kept together), long Coffee values stacked under their label, steps in one card with dividers, pour curve at two-thirds height. Gear catalogue diffed: all 90 staging rows are in the migrations, no new migration needed. `ui-reviewer` found one issue (ppm wrapped), fixed.
+- **Next: Stage 1 (database)** after Aaron switches to `/model opus`. Notes: `20261113000006` already schedules a `purge-brew-tombstones` cron with the delete inline; Stage 1 re-points it at `purge_brew_tombstones()`. Confirm `sync_failed`/`pwa_installed` are in the events name check (change the migration only if missing). Decided: on `brew_conflict` for an update, re-read the server row; if every field in our patch already matches, mark the op done (unit test + pgTAP/e2e case).
+- Decided: stage 3 starts by testing the cached-shell approach for dynamic routes with a cold offline start; stop and tell Aaron if it doesn't hold.
 ## M6 Public pages and publishing
 ## M7 Sharing loop
 ## M8 Moderation and open-beta readiness
