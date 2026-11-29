@@ -10,6 +10,7 @@ import { DateField } from '@/components/ui/DateField/DateField';
 import { FormErrorSummary } from '@/components/ui/FormErrorSummary/FormErrorSummary';
 import { TypedNumberField } from '@/components/ui/NumberField/TypedNumberField';
 import { Notice } from '@/components/ui/Notice/Notice';
+import { ERROR_MESSAGES } from '@/lib/errors/messages';
 import { useOnlineStatus } from '@/components/ui/OfflineBanner/OfflineBanner';
 import { Select } from '@/components/ui/Select/Select';
 import { ChevronDown } from 'lucide-react';
@@ -85,7 +86,7 @@ import { StepsEditor } from './StepsEditor';
 import { useUnsavedGuard } from './useUnsavedGuard';
 import styles from './RecipeEditor.module.css';
 
-const OFFLINE_MESSAGE = 'Creating and editing recipes needs a connection';
+const OFFLINE_MESSAGE = ERROR_MESSAGES.needs_connection;
 const LOCKED_NOW_MESSAGE =
   'This version now has brews. Save again to save your changes as a new version.';
 const NOT_SET = 'none';
@@ -563,7 +564,7 @@ function EditorForm({
         </header>
 
         <div className={styles.body}>
-          {!online ? <Notice>{OFFLINE_MESSAGE}. What you have typed is kept.</Notice> : null}
+          {!online ? <Notice>{OFFLINE_MESSAGE} What you have typed is kept.</Notice> : null}
           {mode === 'edit' && (base?.version.locked_at || lockedNow) ? (
             <Notice>
               This version has brews, so your changes will be saved as a new version.

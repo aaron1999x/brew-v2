@@ -18,6 +18,7 @@ import { toast } from '@/components/ui/Toast/toast';
 import { NO_TARGETS, extractionModel } from '@/lib/brews/extraction';
 import { showsDrawdown, tasteValues, tastedAtText } from '@/lib/brews/form';
 import { brewChoicePath } from '@/lib/brews/paths';
+import { useBrewIdParam } from '@/lib/offline/useRouteParams';
 import { useBrew, useDeleteBrew, type BrewDetailData } from '@/lib/brews/queries';
 import { CHANGE_NOTE_PREFIX } from '@/lib/brews/change-note';
 import { ATTRIBUTE_KEYS, TASTE_LABELS } from '@/lib/brews/schema';
@@ -31,7 +32,9 @@ import styles from './BrewDetail.module.css';
 
 
 /** `/brews/[id]`: one brew, read-only, with the actions that follow from it. */
-export function BrewDetail({ id }: Readonly<{ id: string }>) {
+export function BrewDetail(props: Readonly<{ id: string }>) {
+  // From the address bar: offline, this page may be the cached copy rendered for another id.
+  const id = useBrewIdParam(props.id);
   const query = useBrew(id);
   return (
     <div className={styles.page}>

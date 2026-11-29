@@ -50,7 +50,7 @@ describe('OfflineBanner', () => {
     const { rerender } = render(<OfflineBanner isOffline={false} />);
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
     rerender(<OfflineBanner isOffline />);
-    expect(screen.getByRole('status')).toHaveTextContent('Offline.');
+    expect(screen.getByRole('status')).toHaveTextContent("You're offline. Brews save on this phone and sync when you're back.");
   });
 });
 

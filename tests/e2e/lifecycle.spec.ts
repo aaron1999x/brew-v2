@@ -267,7 +267,7 @@ test.describe('offline', () => {
     await expect(rows(page)).toHaveCount(3);
 
     await context.setOffline(true);
-    const message = page.getByText('Changing recipes needs a connection');
+    const message = page.getByText('This needs a connection.');
 
     await rowMenu(page, 'Morning V60');
     await page.getByRole('menuitem', { name: 'Archive' }).click();

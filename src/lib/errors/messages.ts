@@ -175,7 +175,11 @@ export function toUserMessage(error: unknown): string {
   if (constraint) return CONSTRAINT_MESSAGES[constraint]!;
 
   const e = asErrorLike(error);
-  if (isNetworkError(error)) return MESSAGE_NETWORK;
+  if (isNetworkError(error)) {
+    // Offline, writes outside the brew path say plainly that they need a connection.
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    return offline ? ERROR_MESSAGES.needs_connection : MESSAGE_NETWORK;
+  }
   const authCode = str(e?.code);
   const authMessage = Object.hasOwn(AUTH_ERROR_MESSAGES, authCode)
     ? AUTH_ERROR_MESSAGES[authCode]

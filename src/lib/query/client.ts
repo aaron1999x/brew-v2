@@ -28,7 +28,9 @@ export function makeQueryClient(): QueryClient {
       },
       mutations: {
         retry: false,
-        networkMode: 'online',
+        // Offline, a write fails at once with "This needs a connection." instead of waiting
+        // (paused) with a spinner. Brew writes don't use the network here: they go to the outbox.
+        networkMode: 'always',
       },
     },
   });

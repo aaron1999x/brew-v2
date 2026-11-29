@@ -1,6 +1,6 @@
 'use client';
 
-import { useQueryClient } from '@tanstack/react-query';
+import { IsRestoringProvider, useQueryClient } from '@tanstack/react-query';
 import { persistQueryClient } from '@tanstack/react-query-persist-client';
 import { liveQuery } from 'dexie';
 import { del, get, set } from 'idb-keyval';
@@ -19,6 +19,8 @@ import {
   shouldPersistQuery,
 } from '@/lib/sync/persist';
 import { supabaseTransport } from '@/lib/sync/transport';
+import { prefetchOwnRecipes, PREFETCH_EVERY_MS } from '@/lib/offline/prefetch';
+import { warmBrewPath } from '@/lib/offline/warm';
 
 /** How often to try again while something is waiting to sync. */
 export const SYNC_INTERVAL_MS = 30_000;
@@ -88,23 +90,58 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     if (userId) getSessionStore(userId);
   }, [userId]);
 
-  // The query cache, kept per person in IndexedDB.
+  // The query cache, kept per person in IndexedDB. Queries wait for it to be read back (offline,
+  // the restored copy is all there is).
+  const [restoredFor, setRestoredFor] = useState<string | null>(null);
+  const restoring = Boolean(userId) && restoredFor !== userId;
   useEffect(() => {
     if (!userId) return;
-    const [unsubscribe] = persistQueryClient({
+    const [unsubscribe, restored] = persistQueryClient({
       queryClient,
       persister: createKeyValuePersister(idbStore, userId),
       maxAge: PERSIST_MAX_AGE_MS,
       buster: persistBuster,
       dehydrateOptions: { shouldDehydrateQuery: (query) => shouldPersistQuery(query, userId) },
     });
+    void restored.catch(() => undefined).finally(() => setRestoredFor(userId));
     return unsubscribe;
   }, [queryClient, userId]);
+
+  // Every own recipe and its versions, so any synced recipe can be brewed offline.
+  const lastPrefetch = useRef(0);
+  const prefetch = useCallback(() => {
+    if (!userId || Date.now() - lastPrefetch.current < PREFETCH_EVERY_MS) return;
+    lastPrefetch.current = Date.now();
+    prefetchOwnRecipes(queryClient, userId).catch(() => {
+      lastPrefetch.current = 0;
+    });
+  }, [queryClient, userId]);
+
+  // The brew-path pages, cached so they open offline (service worker builds only).
+  useEffect(() => {
+    if (!userId || typeof caches === 'undefined' || !navigator.serviceWorker) return;
+    let cancelled = false;
+    // Only where a worker is registered (production builds); `ready` never settles in development.
+    void navigator.serviceWorker.ready.then(() => {
+      if (cancelled) return;
+      let storage: Storage | null = null;
+      try {
+        storage = window.localStorage;
+      } catch {
+        storage = null;
+      }
+      void warmBrewPath(userId, persistBuster, { caches, fetch: window.fetch.bind(window), storage, origin: location.origin });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
 
   const handle = useCallback(
     (report: SyncReport) => {
       setStatus((s) => ({ ...s, reachable: report.status !== 'offline', paused: report.status === 'auth' ? 'auth' : s.paused }));
       for (const e of report.events) logAppEvent('sync_failed', { code: e.code, kind: e.kind });
+      if (report.status === 'ok') prefetch();
       if (!report.changed) return;
       void queryClient.invalidateQueries({ queryKey: ['brews'] });
       void queryClient.invalidateQueries({ queryKey: ['brew'] });
@@ -115,7 +152,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         void queryClient.invalidateQueries({ queryKey: queryKeys.recipes.all() });
       }
     },
-    [queryClient],
+    [queryClient, prefetch],
   );
 
   const requestSync = useCallback(async (): Promise<SyncReport | null> => {
@@ -195,5 +232,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, [db, status.waiting, status.paused, status.running, dueAt, requestSync]);
 
   const value = useMemo<SyncApi>(() => ({ userId, db, status, requestSync }), [userId, db, status, requestSync]);
-  return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
+  return (
+    <SyncContext.Provider value={value}>
+      <IsRestoringProvider value={restoring}>{children}</IsRestoringProvider>
+    </SyncContext.Provider>
+  );
 }

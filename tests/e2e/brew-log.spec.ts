@@ -414,36 +414,8 @@ test('the draft comes back after a reload, and Keep leaves the session on Home',
   expect(count).toBe(0);
 });
 
-// M5 Stage 3 turns this on: after an offline save the app opens the brew detail, which needs the
-// service worker's offline routes (Stage 3) to load with no connection.
-test.fixme('saving offline keeps the brew on the phone and syncs it later', async ({ page, users, context }) => {
-  const user = await signIn(page, users, 'log-offline');
-  const recipe = await createRecipe(users, user);
-  await openLog(page, user, recipe.slug);
-  await scoreOverall(page);
-  await notesField(page).fill('kept');
-
-  await context.setOffline(true);
-  await save(page);
-  await expect(
-    page.getByText("Saved on this phone. It will sync when you're back online.").first(),
-  ).toBeVisible();
-  await page.waitForURL(/\/brews\/[0-9a-f-]{36}$/);
-  await expect(page.getByText('kept')).toBeVisible();
-  const count = async () =>
-    (
-      await users.admin
-        .from('brews')
-        .select('id', { count: 'exact', head: true })
-        .eq('user_id', user.id)
-    ).count;
-  expect(await count()).toBe(0);
-
-  // Back online: the brew reaches the server, once.
-  await context.setOffline(false);
-  await page.evaluate(() => window.dispatchEvent(new Event('online')));
-  await expect.poll(count, { timeout: 30_000 }).toBe(1);
-});
+// Saving offline (the brew stays on the phone, opens from the cache, syncs once) is in
+// brew-offline-sw.spec.ts: this file blocks the service worker.
 
 test('saving the same session twice (a retry) makes one brew and one new version', async ({
   page,

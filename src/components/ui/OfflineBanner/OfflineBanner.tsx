@@ -34,7 +34,7 @@ export function OfflineBanner({ isOffline }: { isOffline: boolean }) {
       {isOffline ? (
         <p className={styles.banner}>
           <Icon icon={WifiOff} size="md" />
-          <span>Offline. Brews save on this device and sync when you&apos;re back.</span>
+          <span>You&apos;re offline. Brews save on this phone and sync when you&apos;re back.</span>
         </p>
       ) : null}
     </div>

@@ -1,6 +1,7 @@
 import { Bell, ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { SyncIndicator } from '../sync/SyncIndicator';
 import { Icon } from '../ui/Icon/Icon';
 import styles from './TopBar.module.css';
 
@@ -51,6 +52,7 @@ export function TopBar({ title, backHref, unreadNotices, actions }: Props) {
       ) : null}
       <h1 className={styles.title}>{title}</h1>
       <div className={styles.actions}>
+        <SyncIndicator placement="bar" />
         {actions}
         {unreadNotices != null ? <NoticesBell unread={unreadNotices} /> : null}
       </div>

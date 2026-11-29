@@ -10,6 +10,7 @@ import { toast } from '@/components/ui/Toast/toast';
 import { CHANGE_NOTE_PREFIX } from '@/lib/brews/change-note';
 import { NO_TARGETS } from '@/lib/brews/extraction';
 import { formFromBrewRow, showsDrawdown } from '@/lib/brews/form';
+import { useBrewIdParam } from '@/lib/offline/useRouteParams';
 import { useBrew, useUpdateBrew, type BrewDetailData } from '@/lib/brews/queries';
 import type { BrewLogForm } from '@/lib/brews/schema';
 import { toUserMessage } from '@/lib/errors/messages';
@@ -18,7 +19,9 @@ import styles from './BrewScreens.module.css';
 
 
 /** `/brews/[id]/edit`: the same form, filled in from the saved brew. Version and quick change are fixed. */
-export function EditBrewScreen({ id }: Readonly<{ id: string }>) {
+export function EditBrewScreen(props: Readonly<{ id: string }>) {
+  // From the address bar: offline, this page may be the cached copy rendered for another id.
+  const id = useBrewIdParam(props.id);
   const query = useBrew(id);
   return (
     <div className={styles.page}>

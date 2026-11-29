@@ -9,6 +9,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState/EmptyState';
 import { LoadingRegion, SkeletonCard } from '@/components/ui/Skeleton/Skeleton';
 import { Sheet, SheetActions } from '@/components/ui/Sheet/Sheet';
+import { flashToast } from '@/components/ui/Toast/flash';
 import { toast } from '@/components/ui/Toast/toast';
 import { describeChanges } from '@/lib/brews/change-note';
 import { draftFromForm, formFromDraft, showsDrawdown } from '@/lib/brews/form';
@@ -17,6 +18,7 @@ import { applyQuickChange } from '@/lib/brews/quick-change';
 import { toLogBrewPayload, type BrewLogForm, type QuickChange } from '@/lib/brews/schema';
 import { nextVersionNo, withForm } from '@/lib/brews/sessions';
 import { useBrewSession } from '@/lib/brews/useBrewSessions';
+import { useSessionParam } from '@/lib/offline/useRouteParams';
 import { toUserMessage } from '@/lib/errors/messages';
 import { useUnits } from '@/lib/settings/useSettings';
 import { BrewLogFormView } from './BrewLogForm';
@@ -34,8 +36,10 @@ const DRAFT_DELAY_MS = 400;
  * session as it is filled in, so leaving, a reload or coming back from Home restores it. Saving
  * goes through `log_brew` (with the quick change as a new version) and then removes the session.
  */
-export function NewBrewScreen({ sessionId }: Readonly<{ sessionId: string | null }>) {
+export function NewBrewScreen(props: Readonly<{ sessionId: string | null }>) {
   const router = useRouter();
+  // From the address bar: offline, the page is the cached copy of `/brews/new`.
+  const sessionId = useSessionParam(props.sessionId);
   const { session, ready, update, remove } = useBrewSession(sessionId);
   const { units } = useUnits();
   const logBrew = useLogBrew();
@@ -137,8 +141,14 @@ export function NewBrewScreen({ sessionId }: Readonly<{ sessionId: string | null
       { session, payload },
       {
         onSuccess: ({ brew, synced }) => {
-          if (!synced) toast.success(SAVED_ON_PHONE_MESSAGE);
-          else toast.success(payload.newVersion ? `Brew saved as v${brew.version_no_snapshot}` : 'Brew saved');
+          flashToast(
+            'success',
+            !synced
+              ? SAVED_ON_PHONE_MESSAGE
+              : payload.newVersion
+                ? `Brew saved as v${brew.version_no_snapshot}`
+                : 'Brew saved',
+          );
           router.replace(`/brews/${brew.id}`);
         },
         onError: (error) => {
