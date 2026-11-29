@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expectNoAxeViolations } from './helpers/axe';
 import { stubDevice } from './helpers/brew-device';
+import { localSessions } from './helpers/local-db';
 import { baseVersion, createRecipe } from './helpers/recipes';
 import { expect, logIn, signIn, test, waitForApp, type TestUser } from './helpers/test-users';
 
@@ -252,13 +253,7 @@ test('log, detail, edit, delete and undo, next version with the pinned note, and
   await expectNoAxeViolations(page);
 
   // The session is gone from the device.
-  expect(
-    await page.evaluate(() =>
-      Object.keys(localStorage)
-        .filter((k) => k.startsWith('brew-sessions'))
-        .map((k) => localStorage.getItem(k)),
-    ),
-  ).toEqual(['[]']);
+  await expect.poll(() => localSessions(page, user.id)).toEqual([]);
 
   // Edit.
   await page.getByRole('button', { name: 'More actions for this brew' }).click();
@@ -284,11 +279,11 @@ test('log, detail, edit, delete and undo, next version with the pinned note, and
   const other = await users.create('log-other');
   const otherPage = await (await browser.newContext({ serviceWorkers: 'block' })).newPage();
   await logIn(otherPage, other);
-  const response = await otherPage.goto(`/brews/${id}`);
-  expect(response?.status()).toBe(404);
+  // Brew pages render from the phone's data (M5), so the answer is the page, not a 404 status.
+  await otherPage.goto(`/brews/${id}`);
   await expect(otherPage.getByText("This page isn't available")).toBeVisible();
-  const editResponse = await otherPage.goto(`/brews/${id}/edit`);
-  expect(editResponse?.status()).toBe(404);
+  await otherPage.goto(`/brews/${id}/edit`);
+  await expect(otherPage.getByText("This page isn't available")).toBeVisible();
   await otherPage.context().close();
 
   // Delete with undo; the version stays locked.
@@ -299,13 +294,14 @@ test('log, detail, edit, delete and undo, next version with the pinned note, and
   await expect(dialog).toContainText('The version stays locked.');
   await dialog.getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByText('Brew deleted')).toBeVisible();
-  const gone = await users.admin.from('brews').select('deleted_at').eq('id', id).single();
-  expect(gone.data?.deleted_at).not.toBeNull();
+  // Deletes are saved on the phone and synced straight after (M5).
+  const deletedAt = async () =>
+    (await users.admin.from('brews').select('deleted_at').eq('id', id).single()).data?.deleted_at ?? null;
+  await expect.poll(deletedAt).not.toBeNull();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByText('Brew restored')).toBeVisible();
   await page.waitForURL(`**/brews/${id}`);
-  const back = await users.admin.from('brews').select('deleted_at').eq('id', id).single();
-  expect(back.data?.deleted_at).toBeNull();
+  await expect.poll(deletedAt).toBeNull();
 
   await page.getByRole('button', { name: 'More actions for this brew' }).click();
   await page.getByRole('menuitem', { name: 'Delete' }).click();
@@ -317,8 +313,8 @@ test('log, detail, edit, delete and undo, next version with the pinned note, and
     .eq('id', recipe.v1Id)
     .single();
   expect(still.data?.locked_at).not.toBeNull();
-  const deleted = await page.goto(`/brews/${id}`);
-  expect(deleted?.status()).toBe(404);
+  await page.goto(`/brews/${id}`);
+  await expect(page.getByText("This page isn't available")).toBeVisible();
 });
 
 test('a quick change saves as the next version with its change note, once', async ({
@@ -376,9 +372,7 @@ test('the draft comes back after a reload, and Keep leaves the session on Home',
   await tag(page, 'cocoa').click();
   // The draft is kept shortly after the last change.
   await expect
-    .poll(() =>
-      page.evaluate(() => Object.values(localStorage).some((v) => v.includes('half done'))),
-    )
+    .poll(async () => JSON.stringify(await localSessions(page, user.id)).includes('half done'))
     .toBe(true);
 
   await page.reload();
@@ -420,33 +414,8 @@ test('the draft comes back after a reload, and Keep leaves the session on Home',
   expect(count).toBe(0);
 });
 
-test('saving offline keeps the form and says why', async ({ page, users, context }) => {
-  const user = await signIn(page, users, 'log-offline');
-  const recipe = await createRecipe(users, user);
-  await openLog(page, user, recipe.slug);
-  await scoreOverall(page);
-  await notesField(page).fill('kept');
-
-  await context.setOffline(true);
-  await save(page);
-  await expect(
-    page
-      .getByText('Saving brews needs a connection for now. Your log is kept on this phone.')
-      .first(),
-  ).toBeVisible();
-  await expect(notesField(page)).toHaveValue('kept');
-  const { count } = await users.admin
-    .from('brews')
-    .select('id', { count: 'exact', head: true })
-    .eq('user_id', user.id);
-  expect(count).toBe(0);
-
-  await context.setOffline(false);
-  // The error toast sits over the Save button on a phone.
-  await page.getByRole('button', { name: 'Dismiss notification' }).first().click();
-  await save(page);
-  await page.waitForURL(/\/brews\/[0-9a-f-]{36}$/);
-});
+// Saving offline (the brew stays on the phone, opens from the cache, syncs once) is in
+// brew-offline-sw.spec.ts: this file blocks the service worker.
 
 test('saving the same session twice (a retry) makes one brew and one new version', async ({
   page,

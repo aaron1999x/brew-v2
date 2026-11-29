@@ -73,7 +73,7 @@ function failed(error: unknown, retry: () => void) {
 }
 
 /** Shown instead of acting when there is no connection: these changes need one. */
-export const RECIPE_OFFLINE_MESSAGE = 'Changing recipes needs a connection';
+export const RECIPE_OFFLINE_MESSAGE = 'This needs a connection.';
 
 export type ArchiveInput = { id: string; name: string; archived: boolean };
 

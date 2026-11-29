@@ -1,18 +1,19 @@
 'use client';
 
-import { CircleAlert, CircleCheck, Undo2, X, type LucideIcon } from 'lucide-react';
+import { CircleAlert, CircleCheck, RefreshCw, Undo2, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { toast as sonner } from 'sonner';
 import { cx } from '@/lib/cx';
 import { Icon } from '../Icon/Icon';
 import styles from './Toast.module.css';
 
-type Tone = 'success' | 'error' | 'undo';
+type Tone = 'success' | 'error' | 'undo' | 'update';
 
 const tones: Record<Tone, { icon: LucideIcon; title: string; duration: number }> = {
   success: { icon: CircleCheck, title: 'Success', duration: 6000 },
   error: { icon: CircleAlert, title: 'Error', duration: 10000 },
   undo: { icon: Undo2, title: 'Done', duration: 8000 },
+  update: { icon: RefreshCw, title: 'Update', duration: 30000 },
 };
 
 type CardProps = {
@@ -118,5 +119,8 @@ export const toast = {
     }),
   undo: (message: string, onUndo: () => void) =>
     show({ tone: 'undo', message, actionLabel: 'Undo', onAction: onUndo }),
+  /** A new release is waiting: "A new version is ready" with Reload. */
+  update: (message: string, onReload: () => void) =>
+    show({ tone: 'update', message, actionLabel: 'Reload', onAction: onReload }),
   dismiss: (id?: string | number) => sonner.dismiss(id),
 };

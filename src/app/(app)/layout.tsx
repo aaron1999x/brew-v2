@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ThemeSync } from '@/components/settings/ThemeSync';
+import { AppOfflineBanner } from '@/components/shell/AppOfflineBanner';
 import { BottomTabBar } from '@/components/shell/BottomTabBar';
 import { SideNav } from '@/components/shell/SideNav';
 import { SkipLink } from '@/components/shell/SkipLink';
@@ -16,6 +17,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <ThemeSync />
       <SideNav />
       <main id="main" tabIndex={-1} className={styles.main}>
+        <AppOfflineBanner />
         {status?.suspended_at ? <SuspendedBanner /> : null}
         {children}
       </main>

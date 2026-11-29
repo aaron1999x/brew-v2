@@ -6,21 +6,15 @@ import { ChoiceSheet } from '@/components/brews/ChoiceSheet';
 import { NotAvailable } from '@/components/feedback/NotAvailable';
 import { QueryBoundary } from '@/components/feedback/QueryBoundary';
 import { Button } from '@/components/ui/Button/Button';
-import { useOnlineStatus } from '@/components/ui/OfflineBanner/OfflineBanner';
-import { toast } from '@/components/ui/Toast/toast';
 import { ButtonLink } from '@/components/ui/ButtonLink/ButtonLink';
 import { Select } from '@/components/ui/Select/Select';
 import type { RecipeWithVersion } from '@/lib/recipes/fetch';
 import { versionByNo } from '@/lib/recipes/fetch';
 import { useRecipe } from '@/lib/recipes/hooks';
-import { RECIPE_OFFLINE_MESSAGE, useArchiveRecipe } from '@/lib/recipes/lifecycle';
 import {
-  comparePath,
   editPath,
-  newVersionPath,
   recipePath,
   versionOrLatestPath,
-  versionsPath,
 } from '@/lib/recipes/paths';
 import { MyBrews } from '@/components/brews/history/MyBrews';
 import { useBrewStats } from '@/lib/brews/stats';
@@ -65,12 +59,10 @@ function OwnerRecipe({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const archive = useArchiveRecipe();
   const stats = useBrewStats();
   const brewCount = stats.data
     ? stats.data.filter((r) => r.recipe_id === data.recipe.id).reduce((n, r) => n + r.brew_count, 0)
     : null;
-  const online = useOnlineStatus();
   // `?brew=1` opens the choice sheet: every "Brew again" link and a timer link with no session land here.
   const [brewOpen, setBrewOpen] = useState(searchParams.get('brew') === '1');
   const version = versionByNo(data.versions, versionNo);
@@ -107,51 +99,30 @@ function OwnerRecipe({
         }
         actions={
           <div className={styles.actions}>
-            {archived ? null : <Button onPress={() => setBrewOpen(true)}>Brew this version</Button>}
-            <ButtonLink href={editPath(handle, slug, version.version_no)} variant="secondary">
-              Edit
-            </ButtonLink>
-            <ButtonLink href={newVersionPath(handle, slug, version.version_no)} variant="secondary">
-              New version
-            </ButtonLink>
-            <ButtonLink href={versionsPath(handle, slug)} variant="secondary">
-              Versions
-            </ButtonLink>
-            {count > 1 ? (
-              <ButtonLink
-                href={comparePath(
-                  handle,
-                  slug,
-                  ...defaultCompare(data.versions.map((v) => v.version_no)),
-                )}
-                variant="secondary"
-              >
-                Compare
-              </ButtonLink>
-            ) : null}
-            {data.recipe.archived_at ? (
-              <Button
-                variant="secondary"
-                onPress={() => {
-                  if (!online) {
-                    toast.error(RECIPE_OFFLINE_MESSAGE);
-                    return;
-                  }
-                  archive.mutate({ id: data.recipe.id, name: data.recipe.name, archived: false });
-                }}
-              >
-                Restore
+            {archived ? null : (
+              <Button fullWidth onPress={() => setBrewOpen(true)}>
+                Brew this version
               </Button>
-            ) : null}
-            <RecipeActions
-              id={data.recipe.id}
-              name={data.recipe.name}
-              handle={handle}
-              slug={slug}
-              archived={data.recipe.archived_at !== null}
-              versionNo={version.version_no}
-              onDeleted={() => router.replace('/recipes')}
-            />
+            )}
+            <div className={styles.actionRow}>
+              <ButtonLink href={editPath(handle, slug, version.version_no)} variant="secondary" fullWidth>
+                Edit
+              </ButtonLink>
+              <RecipeActions
+                id={data.recipe.id}
+                name={data.recipe.name}
+                handle={handle}
+                slug={slug}
+                archived={archived}
+                versionNo={version.version_no}
+                pageLinks={{
+                  fromNo: version.version_no,
+                  compareNos:
+                    count > 1 ? defaultCompare(data.versions.map((v) => v.version_no)) : null,
+                }}
+                onDeleted={() => router.replace('/recipes')}
+              />
+            </div>
           </div>
         }
         notice={

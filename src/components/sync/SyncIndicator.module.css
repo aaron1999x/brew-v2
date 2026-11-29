@@ -1,0 +1,62 @@
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-target-min);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  color: var(--color-text-primary);
+  font-size: var(--type-body-small-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-body-small-line-height);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.indicator:hover {
+  background: var(--color-bg-inset);
+}
+
+.indicator:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Quiet when there is nothing to do. */
+.synced {
+  color: var(--color-text-secondary);
+}
+
+.attention,
+.auth {
+  color: var(--color-status-warning-fg);
+}
+
+/* Phones: the top bar; from 1024 px the rail shows it instead. */
+@media (min-width: 1024px) {
+  .bar {
+    display: none;
+  }
+}
+
+.rail {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .rail {
+    display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .syncing svg {
+    animation: spin 1.2s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

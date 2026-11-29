@@ -176,7 +176,7 @@ test.describe('new recipe', () => {
     await page.getByLabel('Name').fill('Typed offline');
 
     await context.setOffline(true);
-    await expect(page.getByText(/Creating and editing recipes needs a connection/).first()).toBeVisible();
+    await expect(page.getByText(/This needs a connection. What you have typed is kept./).first()).toBeVisible();
     await page.getByRole('button', { name: 'Save recipe' }).click();
     await expect(page.getByLabel('Name')).toHaveValue('Typed offline');
 

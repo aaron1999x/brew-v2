@@ -71,29 +71,32 @@ type ListRow = Omit<
  * Every recipe of mine that isn't deleted, archived ones included (query key `['recipes','mine',{}]`).
  * Search, filters, sort and the Archived tab run on the device over this list.
  */
+/** My recipes for the lists (not deleted), most recently edited first. */
+export async function fetchMyRecipes(userId: string): Promise<RecipeListItem[]> {
+  const { data, error } = await createClient()
+    .from('recipes')
+    .select(LIST_COLUMNS)
+    .eq('owner_id', userId)
+    .is('deleted_at', null)
+    .order('edited_at', { ascending: false });
+  if (error) throw error;
+  return (data as unknown as ListRow[]).map(({ latest, ...recipe }) => ({
+    ...recipe,
+    dose_g: latest?.dose_g ?? null,
+    brew_water_g: latest?.brew_water_g ?? null,
+    bypass_g: latest?.bypass_g ?? null,
+    coffee_name: latest?.coffee_name ?? null,
+    roaster: latest?.roaster ?? null,
+    origin: latest?.origin ?? null,
+  }));
+}
+
 export function useMyRecipes() {
   const { user } = useSession();
   return useQuery({
     queryKey: queryKeys.recipes.mine(),
     enabled: Boolean(user),
-    queryFn: async (): Promise<RecipeListItem[]> => {
-      const { data, error } = await createClient()
-        .from('recipes')
-        .select(LIST_COLUMNS)
-        .eq('owner_id', user!.id)
-        .is('deleted_at', null)
-        .order('edited_at', { ascending: false });
-      if (error) throw error;
-      return (data as unknown as ListRow[]).map(({ latest, ...recipe }) => ({
-        ...recipe,
-        dose_g: latest?.dose_g ?? null,
-        brew_water_g: latest?.brew_water_g ?? null,
-        bypass_g: latest?.bypass_g ?? null,
-        coffee_name: latest?.coffee_name ?? null,
-        roaster: latest?.roaster ?? null,
-        origin: latest?.origin ?? null,
-      }));
-    },
+    queryFn: () => fetchMyRecipes(user!.id),
   });
 }
 

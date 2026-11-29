@@ -12,7 +12,10 @@ export const ERROR_MESSAGES = {
   version_not_found: "This recipe version isn't available any more.",
   brew_not_found: "This brew isn't available any more.",
   quick_change_invalid: "This change can't be saved. Check grind, temperature, dose and water.",
-  brew_conflict: "This brew couldn't be saved. Try again.",
+  brew_conflict: 'This brew was changed on another device.',
+  brew_deleted_elsewhere: 'This brew was deleted on another device.',
+  sync_auth: 'Sign in to sync your brews.',
+  needs_connection: 'This needs a connection.',
   overall_required: 'Score the cup overall before saving',
   handle_reserved: "That handle isn't available. Try another.",
   handle_recently_used: "That handle isn't available. Try another.",
@@ -20,6 +23,7 @@ export const ERROR_MESSAGES = {
   admin_only: "You don't have permission to do that.",
   immutable_field: "That can't be changed.",
   brew_version_immutable: "A brew can't be moved to another recipe version.",
+  brew_patch_invalid: "This change couldn't be saved. Check the values and try again.",
   cannot_suspend_self: "You can't suspend your own account.",
   not_authenticated: 'Please log in again.',
   invite_only: 'Sign-ups are invite-only right now.',
@@ -171,7 +175,11 @@ export function toUserMessage(error: unknown): string {
   if (constraint) return CONSTRAINT_MESSAGES[constraint]!;
 
   const e = asErrorLike(error);
-  if (isNetworkError(error)) return MESSAGE_NETWORK;
+  if (isNetworkError(error)) {
+    // Offline, writes outside the brew path say plainly that they need a connection.
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    return offline ? ERROR_MESSAGES.needs_connection : MESSAGE_NETWORK;
+  }
   const authCode = str(e?.code);
   const authMessage = Object.hasOwn(AUTH_ERROR_MESSAGES, authCode)
     ? AUTH_ERROR_MESSAGES[authCode]

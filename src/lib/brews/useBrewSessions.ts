@@ -1,69 +1,50 @@
 'use client';
 
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { useSession } from '@/lib/auth/useSession';
 import type { BrewSession } from './schema';
-import {
-  parseSessions,
-  removeSession,
-  sessionsKey,
-  updateSession,
-  writeSession,
-} from './sessions';
+import { getSessionStore } from './sessionStore';
 
-const CHANGED = 'brew-sessions:changed';
+/**
+ * Brew sessions live in the person's local database (M5; they were in localStorage in M4, and are
+ * moved over on first load). The API is unchanged: reads and writes are synchronous, through the
+ * in-memory store in `sessionStore.ts`.
+ */
 
-/** Tells every open component (and, through `storage`, other tabs) that a session changed. */
-export function notifySessionsChanged(): void {
-  try {
-    window.dispatchEvent(new Event(CHANGED));
-  } catch {
-    /* no window: nothing to tell */
-  }
-}
+const EMPTY: BrewSession[] = [];
+const noop = () => () => {};
+
+/** Kept for callers from M4; the store tells every screen itself. */
+export function notifySessionsChanged(): void {}
 
 /** Saves a session on this device and tells the screens. False when the device refused to store it. */
 export function saveSession(userId: string, session: BrewSession): boolean {
-  const ok = writeSession(userId, session);
-  if (ok) notifySessionsChanged();
-  return ok;
-}
-
-function subscribe(onChange: () => void): () => void {
-  window.addEventListener('storage', onChange);
-  window.addEventListener(CHANGED, onChange);
-  return () => {
-    window.removeEventListener('storage', onChange);
-    window.removeEventListener(CHANGED, onChange);
-  };
-}
-
-function readRaw(key: string | null): string {
-  if (!key) return '';
   try {
-    return window.localStorage.getItem(key) ?? '';
+    return getSessionStore(userId).put(session);
   } catch {
-    return '';
+    return false;
   }
 }
 
 /**
- * The signed-in person's open brew sessions, newest first. localStorage doesn't exist on the
- * server, so the first render is "not ready"; after that the list follows the device's storage
- * (this tab and other tabs).
+ * The signed-in person's open brew sessions, newest first. The first render (and the server) is
+ * "not ready"; after that the list follows the device's database (this tab and other tabs).
  */
 export function useBrewSessions(): { sessions: BrewSession[]; ready: boolean; userId: string | null } {
   const { user, isLoading } = useSession();
   const userId = user?.id ?? null;
-  const key = userId ? sessionsKey(userId) : null;
-  // The raw stored text is a string, so React can tell when it hasn't changed.
-  const raw = useSyncExternalStore(
-    subscribe,
-    () => readRaw(key),
-    () => null,
+  const store = userId ? getSessionStore(userId) : null;
+  const sessions = useSyncExternalStore(
+    store?.subscribe ?? noop,
+    store ? store.snapshot : () => EMPTY,
+    () => EMPTY,
   );
-  const sessions = useMemo(() => (userId && raw ? parseSessions(userId, raw) : []), [userId, raw]);
-  return { sessions, ready: raw !== null && !isLoading, userId };
+  const ready = useSyncExternalStore(
+    store?.subscribe ?? noop,
+    () => Boolean(store?.ready),
+    () => false,
+  );
+  return { sessions, ready: ready && !isLoading, userId };
 }
 
 /** One session by id, with ways to change or remove it. */
@@ -74,17 +55,14 @@ export function useBrewSession(id: string | null) {
   const update = useCallback(
     (change: (current: BrewSession) => BrewSession): BrewSession | null => {
       if (!userId || !id) return null;
-      const next = updateSession(userId, id, change);
-      notifySessionsChanged();
-      return next;
+      return getSessionStore(userId).update(id, change);
     },
     [userId, id],
   );
 
   const remove = useCallback((): void => {
     if (!userId || !id) return;
-    removeSession(userId, id);
-    notifySessionsChanged();
+    getSessionStore(userId).remove(id);
   }, [userId, id]);
 
   return { session, ready, userId, update, remove };
@@ -92,6 +70,5 @@ export function useBrewSession(id: string | null) {
 
 /** Removes any session by id (the Home card's Discard). */
 export function discardSession(userId: string, id: string): void {
-  removeSession(userId, id);
-  notifySessionsChanged();
+  getSessionStore(userId).remove(id);
 }

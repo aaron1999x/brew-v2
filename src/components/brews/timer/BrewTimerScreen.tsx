@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { LoadingRegion, SkeletonCard } from '@/components/ui/Skeleton/Skeleton';
 import { brewChoicePath, brewLogPath } from '@/lib/brews/paths';
 import { useBrewSession } from '@/lib/brews/useBrewSessions';
+import { useSessionParam, useTimerParams } from '@/lib/offline/useRouteParams';
 import { PrepScreen } from './PrepScreen';
 import { RunRoot } from './RunRoot';
 import styles from './timer.module.css';
@@ -13,9 +14,6 @@ type Props = Readonly<{
   handle: string;
   slug: string;
   versionNo: number;
-  versionId: string;
-  /** From `?session=`. */
-  sessionId: string | null;
 }>;
 
 /**
@@ -23,8 +21,11 @@ type Props = Readonly<{
  * running timer (resumed with the right time after a reload), or, once it has ended, the log. A
  * missing session, someone else's, or one for another version goes back to the choice sheet.
  */
-export function BrewTimerScreen({ handle, slug, versionNo, versionId, sessionId }: Props) {
+export function BrewTimerScreen(props: Props) {
   const router = useRouter();
+  // From the address bar (offline, this page may be the cached copy of another recipe's timer).
+  const { handle, slug, versionNo } = useTimerParams(props);
+  const sessionId = useSessionParam(null);
   const { session, ready, update, remove } = useBrewSession(sessionId);
   const leaving = useRef(false);
 
@@ -39,7 +40,7 @@ export function BrewTimerScreen({ handle, slug, versionNo, versionId, sessionId 
 
   const belongsHere =
     session != null &&
-    session.versionId === versionId &&
+    session.versionNo === versionNo &&
     session.handle.toLowerCase() === handle.toLowerCase() &&
     session.slug === slug;
 

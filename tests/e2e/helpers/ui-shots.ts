@@ -106,6 +106,30 @@ export const SHOT_SCREENS: Record<string, ShotScreen> = {
       await expect(ctx.page.getByRole('heading', { name: 'My brews' })).toBeVisible();
     },
   },
+  'recipe-rich': {
+    prototype: 'src/components/SpecView.tsx',
+    open: async (ctx) => {
+      const recipe = await createRecipe(ctx.users, ctx.user, 'Morning V60', {
+        version: {
+          ...TARGETS,
+          grind_setting: '7.5',
+          coffee_name: 'Ethiopia Guji Hambela Natural Process Heirloom Selection',
+          roaster: 'Onyx Coffee Lab Specialty Roasters',
+          origin: 'Guji, Oromia, Ethiopia, Hambela Wamena washing station',
+          water_ppm: 75,
+          gear: {
+            brewer: { name: 'Hario V60 02' },
+            grinder: { name: '1Zpresso K-Ultra' },
+            water: { name: 'Third Wave Water Classic Profile' },
+          },
+        },
+      });
+      await logBrew(ctx, recipe.v1Id);
+      await ctx.page.goto(`/@${ctx.user.handle}/${recipe.slug}`);
+      await waitForApp(ctx.page);
+      await expect(ctx.page.getByRole('img', { name: /^Pour curve\./ })).toBeVisible();
+    },
+  },
   editor: {
     prototype: 'src/components/SpecEditor.tsx',
     open: async (ctx) => {

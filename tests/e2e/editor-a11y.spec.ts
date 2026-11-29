@@ -78,7 +78,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByLabel('Notes (optional)').fill('typed before the connection dropped');
       await context.setOffline(true);
       await expect(
-        page.getByText(/Creating and editing recipes needs a connection/).first(),
+        page.getByText(/This needs a connection. What you have typed is kept./).first(),
       ).toBeVisible();
       await expectNoAxeViolations(page);
       await page.getByRole('button', { name: 'Save changes' }).click();

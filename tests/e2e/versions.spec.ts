@@ -80,7 +80,8 @@ test.describe('editing a version', () => {
     const user = await signIn(page, users, 'new-version');
     const recipe = await createRecipe(users, user);
     await page.goto(`/@${user.handle}/${recipe.slug}`);
-    await page.getByRole('link', { name: 'New version' }).click();
+    await page.getByRole('button', { name: /^Actions for / }).click();
+    await page.getByRole('menuitem', { name: 'New version' }).click();
     await page.waitForURL('**/new-version?from=1');
     await waitForApp(page);
     await expect(page.getByRole('heading', { level: 1, name: 'New version' })).toBeVisible();
@@ -274,7 +275,8 @@ test.describe('versions, switcher and compare', () => {
     );
 
     await page.goto(`/@${user.handle}/${recipe.slug}`);
-    await page.getByRole('link', { name: 'Compare' }).click();
+    await page.getByRole('button', { name: /^Actions for / }).click();
+    await page.getByRole('menuitem', { name: 'Compare' }).click();
     await page.waitForURL(/\/compare\?a=1&b=2$/);
     await waitForApp(page);
 

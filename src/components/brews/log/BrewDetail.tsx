@@ -14,11 +14,11 @@ import { ButtonLink } from '@/components/ui/ButtonLink/ButtonLink';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog/ConfirmDialog';
 import { Icon } from '@/components/ui/Icon/Icon';
 import { Notice } from '@/components/ui/Notice/Notice';
-import { useOnlineStatus } from '@/components/ui/OfflineBanner/OfflineBanner';
 import { toast } from '@/components/ui/Toast/toast';
 import { NO_TARGETS, extractionModel } from '@/lib/brews/extraction';
 import { showsDrawdown, tasteValues, tastedAtText } from '@/lib/brews/form';
 import { brewChoicePath } from '@/lib/brews/paths';
+import { useBrewIdParam } from '@/lib/offline/useRouteParams';
 import { useBrew, useDeleteBrew, type BrewDetailData } from '@/lib/brews/queries';
 import { CHANGE_NOTE_PREFIX } from '@/lib/brews/change-note';
 import { ATTRIBUTE_KEYS, TASTE_LABELS } from '@/lib/brews/schema';
@@ -30,10 +30,11 @@ import { LazyTasteRadar } from './LazyTasteRadar';
 import cards from './BrewCards.module.css';
 import styles from './BrewDetail.module.css';
 
-const OFFLINE_DELETE = 'Deleting a brew needs a connection';
 
 /** `/brews/[id]`: one brew, read-only, with the actions that follow from it. */
-export function BrewDetail({ id }: Readonly<{ id: string }>) {
+export function BrewDetail(props: Readonly<{ id: string }>) {
+  // From the address bar: offline, this page may be the cached copy rendered for another id.
+  const id = useBrewIdParam(props.id);
   const query = useBrew(id);
   return (
     <div className={styles.page}>
@@ -51,7 +52,6 @@ export function BrewDetail({ id }: Readonly<{ id: string }>) {
 
 function Detail({ data }: Readonly<{ data: BrewDetailData }>) {
   const router = useRouter();
-  const online = useOnlineStatus();
   const { dateTime, weight, duration } = useUnits();
   const { remove, restore } = useDeleteBrew();
   const [confirming, setConfirming] = useState(false);
@@ -187,7 +187,7 @@ function Detail({ data }: Readonly<{ data: BrewDetailData }>) {
                 label: 'Delete',
                 icon: Trash2,
                 destructive: true,
-                onAction: () => (online ? setConfirming(true) : toast.error(OFFLINE_DELETE)),
+                onAction: () => setConfirming(true),
               },
             ]}
           />
@@ -202,7 +202,7 @@ function Detail({ data }: Readonly<{ data: BrewDetailData }>) {
           </ButtonLink>
           <Button
             variant="secondary"
-            onPress={() => (online ? setConfirming(true) : toast.error(OFFLINE_DELETE))}
+            onPress={() => setConfirming(true)}
           >
             Delete
           </Button>

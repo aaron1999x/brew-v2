@@ -19,7 +19,8 @@
   border-color: var(--color-status-danger);
 }
 
-.undo {
+.undo,
+.update {
   border-color: var(--color-border-strong);
 }
 

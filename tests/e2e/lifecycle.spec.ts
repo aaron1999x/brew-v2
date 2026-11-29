@@ -143,7 +143,8 @@ test.describe('archive, restore, duplicate, delete', () => {
     await page.getByRole('link', { name: /Morning V60/ }).click();
     await page.waitForURL(`**/@${user.handle}/${morning.slug}`);
     await expect(page.locator('main').getByText('Archived', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Restore' }).click();
+    await page.getByRole('button', { name: 'Actions for Morning V60' }).click();
+    await page.getByRole('menuitem', { name: 'Restore' }).click();
     await expect(page.getByText('Restored Morning V60')).toBeVisible();
     await expect(page.locator('main').getByText('Archived', { exact: true })).toHaveCount(0);
     await expect.poll(async () => (await recipeRow(users, user.id, 'Morning V60'))?.archived_at).toBeNull();
@@ -266,7 +267,7 @@ test.describe('offline', () => {
     await expect(rows(page)).toHaveCount(3);
 
     await context.setOffline(true);
-    const message = page.getByText('Changing recipes needs a connection');
+    const message = page.getByText('This needs a connection.');
 
     await rowMenu(page, 'Morning V60');
     await page.getByRole('menuitem', { name: 'Archive' }).click();

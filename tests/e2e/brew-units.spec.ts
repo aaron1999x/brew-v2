@@ -73,16 +73,12 @@ test('every shown value converts in the timer, log, detail and compare, and stor
   await page.getByRole('textbox', { name: 'Notes', exact: true }).fill('Only the notes changed');
   await page.getByRole('button', { name: 'Save', exact: true }).first().click();
   await page.waitForURL(`**/brews/${a}`);
-  const stored = await users.admin
-    .from('brews')
-    .select('beverage_g, tds_pct, notes')
-    .eq('id', a)
-    .single();
-  expect(stored.data).toMatchObject({
-    beverage_g: 212,
-    tds_pct: 1.4,
-    notes: 'Only the notes changed',
-  });
+  // Edits are saved on the phone and synced straight after (M5).
+  await expect
+    .poll(async () =>
+      (await users.admin.from('brews').select('beverage_g, tds_pct, notes').eq('id', a).single()).data,
+    )
+    .toMatchObject({ beverage_g: 212, tds_pct: 1.4, notes: 'Only the notes changed' });
 
   // Compare: weights in ounces, the temperature in °F, in the table and the stacked list.
   await page.setViewportSize({ width: 1280, height: 900 });

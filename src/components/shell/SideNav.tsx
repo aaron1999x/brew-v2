@@ -7,6 +7,7 @@ import { cx } from '@/lib/cx';
 import { Icon } from '../ui/Icon/Icon';
 import { VersionBadge } from '../ui/VersionBadge/VersionBadge';
 import { isCurrentItem, navItems } from './navItems';
+import { SyncIndicator } from '../sync/SyncIndicator';
 import styles from './SideNav.module.css';
 
 /**
@@ -38,6 +39,7 @@ export function SideNav() {
         </ul>
       </nav>
       <div className={styles.version}>
+        <SyncIndicator placement="rail" />
         <VersionBadge />
       </div>
     </header>

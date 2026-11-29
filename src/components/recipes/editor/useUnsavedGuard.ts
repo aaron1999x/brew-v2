@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { setBusy } from '@/lib/offline/busy';
 
 type Prompt = 'cancel' | 'back' | null;
 
@@ -20,6 +21,12 @@ export function useUnsavedGuard(dirty: boolean, fallbackPath: string) {
   useEffect(() => {
     dirtyRef.current = dirty;
   }, [dirty]);
+  // Unsaved changes hold back the "new version" reload.
+  const busyKey = useId();
+  useEffect(() => {
+    setBusy(busyKey, dirty);
+    return () => setBusy(busyKey, false);
+  }, [busyKey, dirty]);
   /** Whether the extra history entry is in place. */
   const pushed = useRef(false);
   /** Where to go once that entry has been popped. */

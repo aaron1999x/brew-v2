@@ -21,10 +21,14 @@ import styles from './RecipePage.module.css';
 /** The side column's distance from the top of the window while it sticks (matches the CSS). */
 const STICKY_GAP_PX = 16;
 
+/** A value longer than this goes under its label instead of beside it. */
+const LONG_VALUE_CHARS = 22;
+
 function Row({ label, children }: { label: string; children: ReactNode }) {
   if (children == null || children === '') return null;
+  const stacked = typeof children === 'string' && children.length > LONG_VALUE_CHARS;
   return (
-    <div className={styles.row}>
+    <div className={styles.row} data-stacked={stacked ? 'true' : undefined}>
       <dt>{label}</dt>
       <dd>{children}</dd>
     </div>
@@ -281,16 +285,19 @@ function CoffeeSection({ version }: { version: VersionRow }) {
 
 function GearSection({ version }: { version: VersionRow }) {
   const entries = RECIPE_GEAR_CATEGORIES.filter((c) => version.gear[c]);
+  const ppm = version.water_ppm != null ? `${version.water_ppm} ppm` : null;
   if (entries.length === 0 && version.water_ppm == null) return null;
   return (
     <Section title="Gear">
       <dl className={styles.list}>
         {entries.map((category) => (
           <Row key={category} label={GEAR_CATEGORY_LABELS[category]}>
-            {version.gear[category]?.name}
+            {category === 'water' && ppm
+              ? `${version.gear[category]?.name} · ${ppm}`
+              : version.gear[category]?.name}
           </Row>
         ))}
-        <Row label="Water">{version.water_ppm != null ? `${version.water_ppm} ppm` : null}</Row>
+        {version.gear.water ? null : <Row label="Water">{ppm}</Row>}
       </dl>
     </Section>
   );
