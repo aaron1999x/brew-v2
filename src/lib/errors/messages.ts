@@ -20,6 +20,7 @@ export const ERROR_MESSAGES = {
   admin_only: "You don't have permission to do that.",
   immutable_field: "That can't be changed.",
   brew_version_immutable: "A brew can't be moved to another recipe version.",
+  brew_patch_invalid: "This change couldn't be saved. Check the values and try again.",
   cannot_suspend_self: "You can't suspend your own account.",
   not_authenticated: 'Please log in again.',
   invite_only: 'Sign-ups are invite-only right now.',

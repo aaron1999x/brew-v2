@@ -1207,6 +1207,7 @@ export type Database = {
           versions: number;
         }[];
       };
+      purge_brew_tombstones: { Args: Record<PropertyKey, never>; Returns: number };
       recipe_is_public: { Args: { r_id: string }; Returns: boolean };
       save_recipe: {
         Args: {
@@ -1266,6 +1267,49 @@ export type Database = {
         };
       };
       steps_shape_ok: { Args: { p_steps: Json }; Returns: boolean };
+      update_brew: {
+        Args: { p_base_updated_at: string; p_id: string; p_patch: Json };
+        Returns: {
+          acidity: number | null;
+          aftertaste: number | null;
+          author_handle_snapshot: string | null;
+          balance: number | null;
+          beverage_g: number | null;
+          body: number | null;
+          brewed_at: string;
+          brightness: number | null;
+          clarity: number | null;
+          client_updated_at: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          dose_g_snapshot: number;
+          drawdown_s: number | null;
+          ey_pct: number | null;
+          flavours: string[];
+          id: string;
+          is_others_recipe: boolean;
+          next_change: string | null;
+          notes: string | null;
+          overall: number;
+          recipe_id: string | null;
+          recipe_name_snapshot: string;
+          recipe_version_id: string | null;
+          source: Database['public']['Enums']['brew_source'];
+          sweetness: number | null;
+          tasted_after_min: number | null;
+          tasted_temp: Database['public']['Enums']['tasted_temp'] | null;
+          tds_pct: number | null;
+          updated_at: string;
+          user_id: string;
+          version_no_snapshot: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'brews';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       verified_recipes: {
         Args: {
           p_before?: string;
