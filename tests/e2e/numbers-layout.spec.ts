@@ -43,14 +43,32 @@ async function expectNoWrappedStats(card: Locator) {
   expect(problems).toEqual([]);
 }
 
-/** The distinct row tops of the first tier's stats. */
+/** The distinct row tops of the first row's four stats. */
 async function primaryTops(card: Locator) {
   const tops = await card
-    .locator('dl')
-    .first()
-    .locator('> div')
-    .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    .locator('dl > div')
+    .evaluateAll((els) => els.slice(0, 4).map((e) => Math.round(e.getBoundingClientRect().top)));
   return new Set(tops).size;
+}
+
+/** Both rows share one grid: the Nth tile of the second row sits under the Nth of the first. */
+async function columnsLineUp(card: Locator, columns: number) {
+  const lefts = await card
+    .locator('dl > div')
+    .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
+  for (let i = columns; i < lefts.length; i++) expect(lefts[i], `tile ${i}`).toBe(lefts[i - columns]);
+}
+
+/** The primary values are about twice the size of the secondary ones, and every tile is the same shape. */
+async function primaryIsLarger(card: Locator) {
+  const sizes = await card
+    .locator('dl > div > dt + dd')
+    .evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)));
+  const primary = sizes.slice(0, 4);
+  const secondary = Math.max(...sizes.slice(4));
+  // Short values are twice the size; a long one ("65 → 92 °C") shrinks just enough to fit.
+  expect(Math.max(...primary)).toBeGreaterThanOrEqual(secondary * 1.8);
+  expect(Math.min(...primary)).toBeGreaterThan(secondary * 1.2);
 }
 
 for (const width of [1280, 390]) {
@@ -68,10 +86,14 @@ for (const width of [1280, 390]) {
     await expectNoWrappedStats(card);
     await noSidewaysScroll(page);
 
-    // Tier one: dose, water, ratio, temperature as a range; tier two: grind with the grinder under it.
+    // Row one: dose, water, ratio (with the overall ratio under it), temperature as a range that says
+    // it varies; row two: grind with the grinder under it, bypass, time, volume.
     await expect(card).toContainText('15 g');
     await expect(card).toContainText('1:16.7');
+    await expect(card).toContainText('1:18 with bypass');
     await expect(card).toContainText('65 → 92 °C');
+    await expect(card).toContainText('varies by pour');
+    await expect(card.locator('dt', { hasText: /^Overall ratio$/ })).toHaveCount(0);
     const grind = card.locator('div', { has: page.locator('dt', { hasText: /^Grind$/ }) }).last();
     await expect(grind.locator('dd').first()).toHaveText('7.5');
     await expect(grind).toContainText('1Zpresso K-Ultra');
@@ -81,11 +103,13 @@ for (const width of [1280, 390]) {
 
     // Four across on desktop; two across on a phone. Never six narrow columns.
     expect(await primaryTops(card)).toBe(width === 1280 ? 1 : 2);
+    await columnsLineUp(card, width === 1280 ? 4 : 2);
+    await primaryIsLarger(card);
     await expectNoAxeViolations(page);
   });
 }
 
-test('no bypass means no Bypass stat, and a steady temperature shows one value', async ({
+test('no bypass says None with no sub line, and a steady temperature shows one value', async ({
   page,
   users,
 }) => {
@@ -96,7 +120,10 @@ test('no bypass means no Bypass stat, and a steady temperature shows one value',
   const card = page.getByTestId('key-numbers');
   await expect(card).toContainText('93 °C');
   await expect(card).not.toContainText('→');
-  await expect(card.locator('dt', { hasText: /^Bypass$/ })).toHaveCount(0);
+  const bypass = card.locator('div', { has: page.locator('dt', { hasText: /^Bypass$/ }) }).last();
+  await expect(bypass.locator('dd')).toHaveText(['None']);
+  await expect(card).not.toContainText('varies by pour');
+  await expect(card).not.toContainText('with bypass');
 });
 
 test.describe('the editor Numbers grid', () => {
@@ -146,7 +173,7 @@ test.describe('the editor Numbers grid', () => {
     for (const label of ['Coffee dose', 'Brew water', 'Bypass water', 'Water temperature']) {
       await expect(page.getByLabel(label).first().locator('xpath=ancestor::*[contains(@class,"field")][1]')).not.toContainText('Added to the cup');
     }
-    await expect(page.getByLabel('Bypass water (added to cup)')).toBeVisible();
+    await expect(page.getByLabel('Bypass water')).toBeVisible();
 
     // The timing is a one-line select; its options do not wrap.
     const timing = page.getByRole('button', { name: /Bypass goes in/ });

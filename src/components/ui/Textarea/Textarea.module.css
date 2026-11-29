@@ -5,7 +5,8 @@
 
 .area {
   display: block;
-  min-height: 0;
+  /* Four lines at least (the rows attribute alone is ignored where field-sizing applies). */
+  min-height: calc(4 * var(--type-body-line-height) * 1em);
   resize: none;
   field-sizing: content;
   overflow: hidden;

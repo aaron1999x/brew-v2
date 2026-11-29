@@ -1,6 +1,6 @@
 'use client';
 
-import { useDeferredValue, useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { Children, useDeferredValue, useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { QueryBoundary } from '@/components/feedback/QueryBoundary';
 import { Button } from '@/components/ui/Button/Button';
@@ -111,11 +111,10 @@ function sortByPosition(errors: DraftError[]): DraftError[] {
   });
 }
 
-/** How a section lays out its fields from 768 px: two across, three across, or pairs of targets. */
+/** How a section lays out its fields from 768 px: two across or three across. */
 const FIELD_LAYOUTS = {
   two: styles.fieldsTwo,
   three: styles.fieldsThree,
-  targets: styles.fieldsTargets,
 } as const;
 
 function Section({
@@ -137,6 +136,29 @@ function Section({
         {children}
       </div>
     </section>
+  );
+}
+
+/**
+ * One target: a short label, then a from–to pair on one line. The two inputs keep their own
+ * accessible names ("Drawdown shortest"); only the group's label is drawn.
+ */
+function TargetRange({ label, children }: { label: string; children: ReactNode }) {
+  const id = useId();
+  const [from, to] = Children.toArray(children);
+  return (
+    <div role="group" aria-labelledby={id} className={styles.target}>
+      <span id={id} className={styles.targetLabel}>
+        {label}
+      </span>
+      <div className={styles.targetPair}>
+        {from}
+        <span aria-hidden="true" className={styles.targetDash}>
+          –
+        </span>
+        {to}
+      </div>
+    </div>
   );
 }
 
@@ -740,7 +762,7 @@ function EditorForm({
                   />
                   <WeightField
                     id={fieldId('bypass_g')}
-                    label="Bypass water (added to cup)"
+                    label="Bypass water"
                     min={0}
                     value={draft.bypass_g}
                     onChange={(v) =>
@@ -855,31 +877,35 @@ function EditorForm({
                 ) : null}
               </Section>
 
-              <Section title="Targets" layout="targets">
+              <Section title="Targets">
                 <p className={styles.note}>Optional. Used to check a brew against what you aimed for.</p>
-                <div className={styles.pair}>
-                  <DurationField
-                    id={fieldId('drawdown_min_s')}
-                    label="Drawdown, shortest"
-                    value={draft.drawdown_min_s}
-                    onChange={(v) => set('drawdown_min_s', v)}
-                    errorMessage={error('drawdown_min_s')}
-                  />
-                  <DurationField
-                    id={fieldId('drawdown_max_s')}
-                    label="Drawdown, longest"
-                    value={draft.drawdown_max_s}
-                    onChange={(v) => set('drawdown_max_s', v)}
-                    errorMessage={error('drawdown_max_s')}
-                  />
-                </div>
-                <div className={styles.pair}>
-                  <TypedNumberField label="TDS % lowest" {...numberProps('tds_min')} />
-                  <TypedNumberField label="TDS % highest" {...numberProps('tds_max')} />
-                </div>
-                <div className={styles.pair}>
-                  <TypedNumberField label="Extraction % lowest" {...numberProps('ey_min')} />
-                  <TypedNumberField label="Extraction % highest" {...numberProps('ey_max')} />
+                <div className={styles.targetsBox}>
+                  <div className={styles.targets}>
+                    <TargetRange label="Drawdown">
+                      <DurationField
+                        id={fieldId('drawdown_min_s')}
+                        label="Drawdown shortest"
+                        value={draft.drawdown_min_s}
+                        onChange={(v) => set('drawdown_min_s', v)}
+                        errorMessage={error('drawdown_min_s')}
+                      />
+                      <DurationField
+                        id={fieldId('drawdown_max_s')}
+                        label="Drawdown longest"
+                        value={draft.drawdown_max_s}
+                        onChange={(v) => set('drawdown_max_s', v)}
+                        errorMessage={error('drawdown_max_s')}
+                      />
+                    </TargetRange>
+                    <TargetRange label="TDS %">
+                      <TypedNumberField label="TDS % lowest" {...numberProps('tds_min')} />
+                      <TypedNumberField label="TDS % highest" {...numberProps('tds_max')} />
+                    </TargetRange>
+                    <TargetRange label="Extraction %">
+                      <TypedNumberField label="Extraction % lowest" {...numberProps('ey_min')} />
+                      <TypedNumberField label="Extraction % highest" {...numberProps('ey_max')} />
+                    </TargetRange>
+                  </div>
                 </div>
               </Section>
 
@@ -922,16 +948,21 @@ function EditorForm({
                       </details>
                     ) : null}
                   </div>
-                  <TextField
-                    id={fieldId('change_note')}
-                    label="Change note (optional)"
-                    placeholder="e.g. finer grind, 92 °C"
-                    maxLength={LIMITS.changeNote}
-                    value={draft.change_note}
-                    onChange={setText('change_note')}
-                    isInvalid={Boolean(error('change_note'))}
-                    errorMessage={error('change_note')}
-                  />
+                  <div>
+                    <Textarea
+                      id={fieldId('change_note')}
+                      label="Change note (optional)"
+                      placeholder="e.g. finer grind, 92 °C"
+                      maxLength={LIMITS.changeNote}
+                      value={draft.change_note}
+                      onChange={setText('change_note')}
+                      isInvalid={Boolean(error('change_note'))}
+                      errorMessage={error('change_note')}
+                    />
+                    <p className={styles.counter} aria-live="polite">
+                      {draft.change_note.length}/{LIMITS.changeNote}
+                    </p>
+                  </div>
                   {nothingChanged && plan?.action === 'nothing' ? (
                     <p className={styles.nothing} role="status">
                       Nothing has changed, so there is nothing to save. Change something, or cancel.

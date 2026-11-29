@@ -78,7 +78,7 @@ describe('GearPicker', () => {
   it('tells people they can type their own, and says so under the empty box', async () => {
     const { user } = setup();
     const input = screen.getByRole('combobox', { name: /Item/ });
-    expect(input).toHaveAttribute('placeholder', 'Search by brand or model, or type your own.');
+    expect(input).toHaveAttribute('placeholder', 'Search or type your own');
     expect(screen.getByText('Not listed? Type its name to add it as your own.')).toBeInTheDocument();
     await user.type(input, 'k');
     expect(screen.queryByText('Not listed? Type its name to add it as your own.')).toBeNull();

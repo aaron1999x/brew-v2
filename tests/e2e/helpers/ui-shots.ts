@@ -115,6 +115,14 @@ export const SHOT_SCREENS: Record<string, ShotScreen> = {
       await expect(ctx.page.getByRole('heading', { level: 1, name: /Edit/ })).toBeVisible();
     },
   },
+  'editor-new': {
+    prototype: 'src/components/SpecEditor.tsx',
+    open: async (ctx) => {
+      await ctx.page.goto('/recipes/new');
+      await waitForApp(ctx.page);
+      await expect(ctx.page.getByRole('heading', { level: 1 })).toBeVisible();
+    },
+  },
   compare: {
     prototype: null,
     open: async (ctx) => {

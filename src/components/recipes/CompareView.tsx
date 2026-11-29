@@ -14,6 +14,7 @@ import { useRecipe } from '@/lib/recipes/hooks';
 import { comparePath, recipePath } from '@/lib/recipes/paths';
 import { storedDiffInput } from '@/lib/recipes/save';
 import { DiffSections } from './Changes';
+import { KeyNumbers } from './KeyNumbers';
 import { LazyPourCurve } from './LazyPourCurve';
 import styles from './Versions.module.css';
 
@@ -133,6 +134,16 @@ function Compare({
                   ? `No changes between v${aNo} and v${bNo}`
                   : `${diff.count} ${diff.count === 1 ? 'field' : 'fields'} changed from v${aNo} to v${bNo}`}
               </p>
+              {[versionA, versionB].map((v) => (
+                <section key={v.id} aria-label={`Key numbers of v${v.version_no}`} className={styles.keyBlock}>
+                  <h2 className={styles.keyTitle}>v{v.version_no}</h2>
+                  <KeyNumbers
+                    version={v}
+                    grinderName={v.gear.grinder?.name}
+                    label={`Key numbers, v${v.version_no}`}
+                  />
+                </section>
+              ))}
               {versionA.steps.length > 0 || versionB.steps.length > 0 ? (
                 <LazyPourCurve
                   title="Pour curves"

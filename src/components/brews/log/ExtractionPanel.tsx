@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowUp, CircleCheck, type LucideIcon } from 'lucide-react';
 import { Icon } from '@/components/ui/Icon/Icon';
+import { StatTile } from '@/components/ui/StatTile/StatTile';
 import { formatRatio } from '@/lib/recipes/calc';
 import { TARGET_STATUS_LABEL, targetRangeText, type TargetStatus } from '@/lib/brews/targets';
 import type { ExtractionModel } from '@/lib/brews/extraction';
@@ -67,23 +68,18 @@ export function ExtractionPanel({
       : targetRangeText(t.eyMin, t.eyMax, (n) => `${number(n)}%`);
   return (
     <dl className={styles.panel} aria-label={label}>
-      <div className={styles.cell}>
-        <dt className={styles.label}>Brew ratio</dt>
-        <dd className={styles.value}>{formatRatio(model.ratio) ?? dash}</dd>
-        <dd className={styles.sub}>by weight</dd>
-      </div>
-      <div className={styles.cell}>
-        <dt className={styles.label}>Overall ratio</dt>
-        <dd className={styles.value}>{formatRatio(model.overall) ?? dash}</dd>
-        <dd className={styles.sub}>{model.hasBypass ? 'with bypass' : 'no bypass'}</dd>
-      </div>
-      <div className={styles.cell} data-status={model.eyStatus ?? undefined}>
-        <dt className={styles.label}>Extraction</dt>
-        <dd className={styles.value}>{model.ey == null ? dash : `${number(model.ey)}%`}</dd>
-        <dd className={styles.sub}>
-          <TargetNote status={model.eyStatus} range={range} stacked />
-        </dd>
-      </div>
+      <StatTile label="Brew ratio" value={formatRatio(model.ratio) ?? dash} sub="by weight" />
+      <StatTile
+        label="Overall ratio"
+        value={formatRatio(model.overall) ?? dash}
+        sub={model.hasBypass ? 'with bypass' : 'no bypass'}
+      />
+      <StatTile
+        label="Extraction"
+        value={model.ey == null ? dash : `${number(model.ey)}%`}
+        status={model.eyStatus ?? undefined}
+        sub={<TargetNote status={model.eyStatus} range={range} stacked />}
+      />
     </dl>
   );
 }

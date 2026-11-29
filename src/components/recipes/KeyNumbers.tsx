@@ -1,22 +1,14 @@
 'use client';
 
-import { keyStats, type KeyStat, type KeyStatsVersion } from '@/lib/recipes/key-stats';
+import { StatTile } from '@/components/ui/StatTile/StatTile';
+import { keyStats, type KeyStatsVersion } from '@/lib/recipes/key-stats';
 import { useUnits } from '@/lib/settings/useSettings';
 import styles from './KeyNumbers.module.css';
 
-function Stat({ stat }: { stat: KeyStat }) {
-  return (
-    <div className={styles.stat}>
-      <dt className={styles.label}>{stat.label}</dt>
-      <dd className={styles.value}>{stat.value}</dd>
-      {stat.sub ? <dd className={styles.sub}>{stat.sub}</dd> : null}
-    </div>
-  );
-}
-
 /**
- * A version's key numbers in two tiers: the numbers read while brewing (large), then the supporting
- * ones (smaller). One component wherever key numbers appear, so they always look the same.
+ * A version's key numbers: one grid of the same tiles the brew log's Results use. The numbers read
+ * while brewing come first and large; the supporting ones follow, smaller, in the same four columns
+ * so the columns line up. One component wherever key numbers appear (the recipe page, the compare).
  */
 export function KeyNumbers({
   version,
@@ -31,19 +23,15 @@ export function KeyNumbers({
     tempUnit: units.temp_unit,
   });
   return (
-    <div className={styles.card} role="group" aria-label={label} data-testid="key-numbers">
-      <dl className={`${styles.grid} ${styles.primary}`}>
+    <div className={styles.wrap} role="group" aria-label={label} data-testid="key-numbers">
+      <dl className={styles.grid}>
         {primary.map((s) => (
-          <Stat key={s.label} stat={s} />
+          <StatTile key={s.label} label={s.label} value={s.value} sub={s.sub} size="lg" />
+        ))}
+        {secondary.map((s) => (
+          <StatTile key={s.label} label={s.label} value={s.value} sub={s.sub} />
         ))}
       </dl>
-      {secondary.length > 0 ? (
-        <dl className={`${styles.grid} ${styles.secondary}`}>
-          {secondary.map((s) => (
-            <Stat key={s.label} stat={s} />
-          ))}
-        </dl>
-      ) : null}
     </div>
   );
 }
