@@ -9,17 +9,19 @@ export function ButtonLink({
   href,
   variant = 'primary',
   size = 'md',
+  fullWidth = false,
   children,
 }: {
   href: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
+  fullWidth?: boolean;
   children: ReactNode;
 }) {
   return (
     <Link
       href={href}
-      className={cx(styles.button, styles[variant], styles[size])}
+      className={cx(styles.button, styles[variant], styles[size], fullWidth && styles.full)}
       data-primary-control={size === 'sm' ? undefined : ''}
     >
       <span className={styles.content}>{children}</span>

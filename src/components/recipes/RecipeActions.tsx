@@ -1,6 +1,6 @@
 'use client';
 
-import { Archive, ArchiveRestore, Copy, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, Copy, GitCompare, GitFork, History, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ActionMenu } from '@/components/ui/ActionMenu/ActionMenu';
@@ -13,7 +13,7 @@ import {
   useDeleteRecipe,
   useDuplicateRecipe,
 } from '@/lib/recipes/lifecycle';
-import { recipePath } from '@/lib/recipes/paths';
+import { comparePath, newVersionPath, recipePath, versionsPath } from '@/lib/recipes/paths';
 
 type Props = Readonly<{
   id: string;
@@ -23,6 +23,8 @@ type Props = Readonly<{
   archived: boolean;
   /** The version to duplicate (the one on screen); the latest when left out. */
   versionNo?: number | null;
+  /** On the recipe page: adds New version, Versions and Compare (when `compareNos` is set) to the menu. */
+  pageLinks?: Readonly<{ fromNo: number; compareNos: readonly [number, number] | null }>;
   /** Called after a delete is confirmed, e.g. to leave the recipe's own page. */
   onDeleted?: () => void;
 }>;
@@ -31,7 +33,7 @@ type Props = Readonly<{
  * Duplicate, Archive or Restore, and Delete for one recipe: the menu on a list row and on the
  * recipe page. Delete asks first; archive and delete show at once and offer Undo.
  */
-export function RecipeActions({ id, name, handle, slug, archived, versionNo, onDeleted }: Props) {
+export function RecipeActions({ id, name, handle, slug, archived, versionNo, pageLinks, onDeleted }: Props) {
   const router = useRouter();
   const archive = useArchiveRecipe();
   const remove = useDeleteRecipe();
@@ -50,6 +52,35 @@ export function RecipeActions({ id, name, handle, slug, archived, versionNo, onD
       <ActionMenu
         label={`Actions for ${name}`}
         items={[
+          ...(pageLinks
+            ? [
+                {
+                  id: 'new-version',
+                  label: 'New version',
+                  icon: GitFork,
+                  onAction: () => router.push(newVersionPath(handle, slug, pageLinks.fromNo)),
+                },
+                {
+                  id: 'versions',
+                  label: 'Versions',
+                  icon: History,
+                  onAction: () => router.push(versionsPath(handle, slug)),
+                },
+                ...(pageLinks.compareNos
+                  ? [
+                      {
+                        id: 'compare',
+                        label: 'Compare',
+                        icon: GitCompare,
+                        onAction: () => {
+                          const [a, b] = pageLinks.compareNos!;
+                          router.push(comparePath(handle, slug, a, b));
+                        },
+                      },
+                    ]
+                  : []),
+              ]
+            : []),
           {
             id: 'duplicate',
             label: 'Duplicate',
