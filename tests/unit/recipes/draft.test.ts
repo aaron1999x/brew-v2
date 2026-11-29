@@ -164,6 +164,22 @@ describe('the copy kept on this device', () => {
     expect(loadDeviceDraft()).toMatchObject({ name: 'Old', bypass_timing: 'none', gear: {} });
   });
 
+  it('moves an older draft’s whole-metre altitude into the text field', () => {
+    window.localStorage.setItem(
+      DEVICE_DRAFT_KEY,
+      JSON.stringify({ draft: { name: 'Old', steps: [], altitude_m: 1800, typed: {} } }),
+    );
+    const draft = loadDeviceDraft();
+    expect(draft).toMatchObject({ altitude: '1800 m', typed: {} });
+    expect(draft).not.toHaveProperty('altitude_m');
+
+    window.localStorage.setItem(
+      DEVICE_DRAFT_KEY,
+      JSON.stringify({ draft: { name: 'Old', steps: [], altitude_m: null, typed: { altitude_m: '1700-2000' } } }),
+    );
+    expect(loadDeviceDraft()).toMatchObject({ altitude: '1700-2000', typed: {} });
+  });
+
   it('ignores damaged data', () => {
     window.localStorage.setItem(DEVICE_DRAFT_KEY, '{not json');
     expect(loadDeviceDraft()).toBeNull();

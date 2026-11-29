@@ -165,7 +165,7 @@ describe('version limits mirror the database', () => {
     expect(fails({ bypass_g: null, bypass_timing: null })).toBe(false);
   });
 
-  it('temperature 0 to 100 °C, retention 0 to 5, grind size 50 to 2000 µm, water 0 to 1000 ppm, altitude 0 to 4000 m', () => {
+  it('temperature 0 to 100 °C, retention 0 to 5, grind size 50 to 2000 µm, water 0 to 1000 ppm', () => {
     expect(fails({ temp_c: 100.1 })).toBe(true);
     expect(fails({ temp_c: -1 })).toBe(true);
     expect(fails({ temp_c: 100 })).toBe(false);
@@ -176,8 +176,20 @@ describe('version limits mirror the database', () => {
     expect(fails({ grind_microns: 600.5 })).toBe(true);
     expect(fails({ water_ppm: 1001 })).toBe(true);
     expect(fails({ water_ppm: 0 })).toBe(false);
-    expect(fails({ altitude_m: 4001 })).toBe(true);
-    expect(fails({ altitude_m: 1800 })).toBe(false);
+  });
+
+  it('altitude is free text up to 40 characters, trimmed, empty becomes null', () => {
+    expect(fails({ altitude: '1700-2000masl' })).toBe(false);
+    expect(fails({ altitude: 'x'.repeat(40) })).toBe(false);
+    expect(fails({ altitude: 'x'.repeat(41) })).toBe(true);
+    const read = (altitude: unknown) => {
+      const r = parse({ altitude });
+      return r.success ? r.data.altitude : 'invalid';
+    };
+    expect(read('  1700–2000 masl  ')).toBe('1700–2000 masl');
+    expect(read('   ')).toBeNull();
+    expect(read('')).toBeNull();
+    expect(LIMITS.altitude).toBe(40);
   });
 
   it('text limits: coffee 80, process 60, scale 30, grind setting 40, notes 5000, change note 200', () => {

@@ -18,7 +18,7 @@ const FILLED = {
   origin: 'Ethiopia',
   process: 'Natural',
   varietal: 'Heirloom',
-  altitude_m: 2100,
+  altitude: '2100 m',
   roast_level: 'light',
   roast_date: '2026-11-01',
   colour_reading: 62.5,

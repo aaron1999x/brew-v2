@@ -113,7 +113,7 @@ const FIELD_SPECS: readonly FieldSpec[] = [
   { section: 'coffee', field: 'origin', label: 'Origin', type: 'text' },
   { section: 'coffee', field: 'process', label: 'Process', type: 'text' },
   { section: 'coffee', field: 'varietal', label: 'Varietal', type: 'text' },
-  { section: 'coffee', field: 'altitude_m', label: 'Altitude', type: 'integer' },
+  { section: 'coffee', field: 'altitude', label: 'Altitude', type: 'text' },
   { section: 'coffee', field: 'roast_level', label: 'Roast level', type: 'text' },
   { section: 'coffee', field: 'roast_date', label: 'Roast date', type: 'date' },
   { section: 'coffee', field: 'colour_reading', label: 'Colour reading', type: 'decimal' },

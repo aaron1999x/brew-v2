@@ -33,7 +33,8 @@ export type RecipeDraft = {
   origin: string;
   process: string;
   varietal: string;
-  altitude_m: number | null;
+  /** As typed ("1700–2000 masl"). */
+  altitude: string;
   roast_level: RoastLevel | null;
   /** YYYY-MM-DD, never converted through a time zone. */
   roast_date: string | null;
@@ -82,7 +83,7 @@ export function emptyDraft(gearItems: readonly GearItem[] = []): RecipeDraft {
     origin: '',
     process: '',
     varietal: '',
-    altitude_m: null,
+    altitude: '',
     roast_level: null,
     roast_date: null,
     colour_reading: null,
@@ -132,7 +133,7 @@ export function draftFromVersion(
     origin: text(v.origin),
     process: text(v.process),
     varietal: text(v.varietal),
-    altitude_m: v.altitude_m,
+    altitude: text(v.altitude),
     roast_level: v.roast_level,
     roast_date: v.roast_date,
     colour_reading: v.colour_reading,
@@ -174,7 +175,7 @@ export function draftToFormInput(draft: RecipeDraft): RecipeFormInput {
       origin: draft.origin,
       process: draft.process,
       varietal: draft.varietal,
-      altitude_m: draft.altitude_m,
+      altitude: draft.altitude,
       roast_level: draft.roast_level,
       roast_date: draft.roast_date,
       colour_reading: draft.colour_reading,
@@ -288,14 +289,31 @@ export function loadDeviceDraft(key: string = DEVICE_DRAFT_KEY): RecipeDraft | n
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { draft?: RecipeDraft };
+    const parsed = JSON.parse(raw) as { draft?: RecipeDraft & LegacyDraftFields };
     const draft = parsed.draft;
     if (!draft || typeof draft !== 'object' || !Array.isArray(draft.steps)) return null;
     // Fill in anything a newer editor added, so an older draft still opens.
-    return { ...emptyDraft(), ...draft };
+    return upgradeDraft({ ...emptyDraft(), ...draft });
   } catch {
     return null;
   }
+}
+
+/** Fields an older editor saved that this one no longer has. */
+type LegacyDraftFields = {
+  /** Before v0.7.1 altitude was whole metres. */
+  altitude_m?: number | null;
+  typed?: Record<string, string | undefined>;
+};
+
+/** Moves an older draft's fields to their current shape. */
+function upgradeDraft(draft: RecipeDraft & LegacyDraftFields): RecipeDraft {
+  const { altitude_m, ...rest } = draft;
+  const { altitude_m: typedAltitude, ...typed } = (draft.typed ?? {}) as Record<string, string | undefined>;
+  let altitude = typeof rest.altitude === 'string' ? rest.altitude : '';
+  if (!altitude && typeof typedAltitude === 'string') altitude = typedAltitude;
+  if (!altitude && typeof altitude_m === 'number') altitude = `${altitude_m} m`;
+  return { ...rest, altitude, typed: typed as RecipeDraft['typed'] };
 }
 
 export function clearDeviceDraft(key: string = DEVICE_DRAFT_KEY): void {

@@ -675,7 +675,16 @@ function EditorForm({
                   errorMessage={error('varietal')}
                   isInvalid={Boolean(error('varietal'))}
                 />
-                <TypedNumberField label="Altitude (metres)" {...numberProps('altitude_m')} />
+                <TextField
+                  id={fieldId('altitude')}
+                  label="Altitude"
+                  placeholder="e.g. 1700–2000 masl"
+                  maxLength={LIMITS.altitude}
+                  value={draft.altitude}
+                  onChange={setText('altitude')}
+                  errorMessage={error('altitude')}
+                  isInvalid={Boolean(error('altitude'))}
+                />
                 <Select
                   id={fieldId('roast_level')}
                   label="Roast level"

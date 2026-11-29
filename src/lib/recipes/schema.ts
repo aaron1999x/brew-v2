@@ -26,7 +26,7 @@ export const LIMITS = {
   process: 60,
   colourScale: 30,
   grindSetting: 40,
-  altitudeM: 4000,
+  altitude: 40,
   doseG: 200,
   waterG: 3000,
   tempC: 100,
@@ -64,7 +64,6 @@ function ranged(what: string, rules: NumberRules, invalid: string = `Enter ${wha
  * that isn't allowed ("7.5" microns), through the error summary.
  */
 export const NUMBER_HELP = {
-  altitude_m: 'Use whole metres, e.g. 1800',
   colour_reading: 'Use a number, e.g. 58.5',
   retention_ratio: 'Use a number, e.g. 2.0',
   grind_microns: 'Use whole microns, e.g. 750',
@@ -203,7 +202,8 @@ const versionObject = z.object({
   origin: optText(LIMITS.coffeeText, 'The origin'),
   process: optText(LIMITS.process, 'The process'),
   varietal: optText(LIMITS.coffeeText, 'The varietal'),
-  altitude_m: optNumber('The altitude', { min: 0, max: LIMITS.altitudeM, dp: 0, int: true }, NUMBER_HELP.altitude_m),
+  /** Free text, as the roaster gives it ("1700–2000 masl"). */
+  altitude: optText(LIMITS.altitude, 'The altitude'),
   roast_level: z
     .enum(ROAST_LEVELS)
     .nullish()

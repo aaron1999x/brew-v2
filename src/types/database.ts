@@ -550,7 +550,7 @@ export type Database = {
       };
       recipe_versions: {
         Row: {
-          altitude_m: number | null;
+          altitude: string | null;
           brew_water_g: number;
           brewer_catalog_id: string | null;
           bypass_g: number;
@@ -591,7 +591,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          altitude_m?: number | null;
+          altitude?: string | null;
           brew_water_g: number;
           brewer_catalog_id?: string | null;
           bypass_g?: number;
@@ -631,7 +631,7 @@ export type Database = {
           water_ppm?: number | null;
         };
         Update: {
-          altitude_m?: number | null;
+          altitude?: string | null;
           brew_water_g?: number;
           brewer_catalog_id?: string | null;
           bypass_g?: number;
@@ -1073,7 +1073,7 @@ export type Database = {
       create_version: {
         Args: { p_recipe_id: string; p_version: Json };
         Returns: {
-          altitude_m: number | null;
+          altitude: string | null;
           brew_water_g: number;
           brewer_catalog_id: string | null;
           bypass_g: number;
@@ -1219,7 +1219,7 @@ export type Database = {
           p_version: Json;
         };
         Returns: {
-          altitude_m: number | null;
+          altitude: string | null;
           brew_water_g: number;
           brewer_catalog_id: string | null;
           bypass_g: number;

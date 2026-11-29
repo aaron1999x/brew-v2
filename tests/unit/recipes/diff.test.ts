@@ -85,7 +85,7 @@ describe('diffVersions: fields', () => {
       origin: 'Panama',
       process: 'Washed',
       varietal: 'Gesha',
-      altitude_m: 1800,
+      altitude: '1700–2000 masl',
       roast_level: 'light',
       roast_date: '2026-11-14',
       colour_reading: 88.5,
